@@ -18,9 +18,7 @@
       --info: #2563eb;
     }
 
-    * {
-      box-sizing: border-box;
-    }
+    * { box-sizing: border-box; }
 
     body {
       margin: 0;
@@ -29,7 +27,6 @@
       color: var(--text);
     }
 
-    /* Topbar */
     .topbar {
       background: #0f172a;
       color: #ffffff;
@@ -42,33 +39,11 @@
       gap: 12px;
     }
 
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
+    .brand-title { font-size: 1.15rem; font-weight: 800; letter-spacing: 0.4px; }
+    .brand-title span { color: #f43f5e; }
+    .brand-sub { font-size: 0.8rem; color: #cbd5e1; }
 
-    .brand-title {
-      font-size: 1.15rem;
-      font-weight: 800;
-      letter-spacing: 0.4px;
-    }
-
-    .brand-title span {
-      color: #f43f5e;
-    }
-
-    .brand-sub {
-      font-size: 0.8rem;
-      color: #cbd5e1;
-    }
-
-    .user-actions {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
+    .user-actions { display: flex; align-items: center; gap: 10px; }
     .user-badge {
       background: #1e293b;
       color: #f8fafc;
@@ -89,18 +64,9 @@
       font-size: 0.88rem;
       cursor: pointer;
     }
+    .btn-logout:hover { background: #b91c1c; }
 
-    .btn-logout:hover {
-      background: #b91c1c;
-    }
-
-    /* Container */
-    .container {
-      max-width: 1120px;
-      margin: 20px auto 40px;
-      padding: 0 16px;
-    }
-
+    .container { max-width: 1120px; margin: 20px auto 40px; padding: 0 16px; }
     .panel {
       background: var(--card);
       border: 1px solid var(--border);
@@ -110,7 +76,6 @@
       box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
     }
 
-    /* Top status panel */
     #status-banner {
       padding: 12px 16px;
       border-radius: 10px;
@@ -119,24 +84,9 @@
       font-weight: 600;
       font-size: 0.95rem;
     }
-
-    #status-banner.banner-safe {
-      background: #ecfdf5;
-      border-color: #86efac;
-      color: #14532d;
-    }
-
-    #status-banner.banner-warning {
-      background: #fefce8;
-      border-color: #fde047;
-      color: #713f12;
-    }
-
-    #status-banner.banner-danger {
-      background: #fef2f2;
-      border-color: #fca5a5;
-      color: #7f1d1d;
-    }
+    #status-banner.banner-safe { background: #ecfdf5; border-color: #86efac; color: #14532d; }
+    #status-banner.banner-warning { background: #fefce8; border-color: #fde047; color: #713f12; }
+    #status-banner.banner-danger { background: #fef2f2; border-color: #fca5a5; color: #7f1d1d; }
 
     .param-status-grid {
       display: grid;
@@ -152,113 +102,24 @@
       border-left: 5px solid #9ca3af;
       background: #f9fafb;
     }
+    .param-pill.normal { background: #ecfdf5; border-color: #bbf7d0; border-left-color: var(--safe); color: #14532d; }
+    .param-pill.warning { background: #fefce8; border-color: #fef08a; border-left-color: var(--warning); color: #713f12; }
+    .param-pill.danger { background: #fef2f2; border-color: #fecaca; border-left-color: var(--danger); color: #7f1d1d; }
 
-    .param-pill.normal {
-      background: #ecfdf5;
-      border-color: #bbf7d0;
-      border-left-color: var(--safe);
-      color: #14532d;
-    }
+    .param-pill-title { font-weight: 700; font-size: 0.96rem; }
+    .param-pill-badge { font-size: 0.84rem; font-weight: 700; margin-top: 4px; }
+    .param-pill-note { font-size: 0.8rem; margin-top: 3px; opacity: 0.92; }
 
-    .param-pill.warning {
-      background: #fefce8;
-      border-color: #fef08a;
-      border-left-color: var(--warning);
-      color: #713f12;
-    }
+    .filter-row { display: flex; align-items: center; justify-content: flex-end; gap: 10px; flex-wrap: wrap; }
+    .filter-label { font-size: 0.82rem; font-weight: 800; color: #374151; letter-spacing: 0.4px; }
+    .date-input { padding: 8px 12px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 0.9rem; color: var(--text); background: #fff; }
+    .btn-dark { background: #111827; color: #ffffff; border: none; padding: 9px 16px; border-radius: 8px; font-weight: 700; font-size: 0.88rem; cursor: pointer; }
+    .btn-dark:hover { background: #1f2937; }
+    .btn-secondary { background: #e5e7eb; color: #111827; border: none; padding: 9px 14px; border-radius: 8px; font-weight: 700; font-size: 0.88rem; cursor: pointer; }
+    .btn-secondary:hover { background: #d1d5db; }
 
-    .param-pill.danger {
-      background: #fef2f2;
-      border-color: #fecaca;
-      border-left-color: var(--danger);
-      color: #7f1d1d;
-    }
-
-    .param-pill-title {
-      font-weight: 700;
-      font-size: 0.96rem;
-    }
-
-    .param-pill-badge {
-      font-size: 0.84rem;
-      font-weight: 700;
-      margin-top: 4px;
-    }
-
-    .param-pill-note {
-      font-size: 0.8rem;
-      margin-top: 3px;
-      opacity: 0.92;
-    }
-
-    /* Filter bar */
-    .filter-row {
-      display: flex;
-      align-items: center;
-      justify-content: flex-end;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    .filter-label {
-      font-size: 0.82rem;
-      font-weight: 800;
-      color: #374151;
-      letter-spacing: 0.4px;
-    }
-
-    .date-input {
-      padding: 8px 12px;
-      border: 1px solid #d1d5db;
-      border-radius: 8px;
-      font-size: 0.9rem;
-      color: var(--text);
-      background: #fff;
-    }
-
-    .btn-dark {
-      background: #111827;
-      color: #ffffff;
-      border: none;
-      padding: 9px 16px;
-      border-radius: 8px;
-      font-weight: 700;
-      font-size: 0.88rem;
-      cursor: pointer;
-    }
-
-    .btn-dark:hover {
-      background: #1f2937;
-    }
-
-    .btn-secondary {
-      background: #e5e7eb;
-      color: #111827;
-      border: none;
-      padding: 9px 14px;
-      border-radius: 8px;
-      font-weight: 700;
-      font-size: 0.88rem;
-      cursor: pointer;
-    }
-
-    .btn-secondary:hover {
-      background: #d1d5db;
-    }
-
-    /* Metric cards */
-    .metrics-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 16px;
-      margin-bottom: 16px;
-    }
-
-    @media (max-width: 720px) {
-      .metrics-grid {
-        grid-template-columns: 1fr;
-      }
-    }
+    .metrics-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin-bottom: 16px; }
+    @media (max-width: 720px) { .metrics-grid { grid-template-columns: 1fr; } }
 
     .metric-card {
       background: var(--card);
@@ -268,118 +129,28 @@
       border-top: 4px solid #6b7280;
       box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
     }
-
     .metric-card.temp { border-top-color: var(--danger); }
     .metric-card.ph { border-top-color: #0f172a; }
     .metric-card.turbidity { border-top-color: var(--warning); }
     .metric-card.tds { border-top-color: var(--info); }
 
-    .metric-label {
-      font-size: 0.78rem;
-      font-weight: 800;
-      color: var(--muted);
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-    }
+    .metric-label { font-size: 0.78rem; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
+    .metric-value { font-size: 2rem; font-weight: 800; margin-top: 10px; color: var(--text); }
 
-    .metric-value {
-      font-size: 2rem;
-      font-weight: 800;
-      margin-top: 10px;
-      color: var(--text);
-    }
+    .log-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+    .log-title { font-size: 1.05rem; font-weight: 800; margin: 0; }
+    .log-sub { font-size: 0.85rem; color: var(--muted); margin-top: 4px; }
+    .retention-pill { background: #dcfce7; color: #166534; font-size: 0.82rem; font-weight: 700; padding: 6px 12px; border-radius: 999px; white-space: nowrap; }
 
-    /* History log */
-    .log-header {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-      margin-bottom: 14px;
-    }
+    .table-wrap { width: 100%; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { padding: 11px 12px; text-align: left; border-bottom: 1px solid var(--border); white-space: nowrap; }
+    th { background: #f8fafc; color: #374151; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.4px; }
+    .empty-state { text-align: center; padding: 24px 12px; color: var(--muted); font-size: 0.92rem; }
 
-    .log-title {
-      font-size: 1.05rem;
-      font-weight: 800;
-      margin: 0;
-    }
-
-    .log-sub {
-      font-size: 0.85rem;
-      color: var(--muted);
-      margin-top: 4px;
-    }
-
-    .retention-pill {
-      background: #dcfce7;
-      color: #166534;
-      font-size: 0.82rem;
-      font-weight: 700;
-      padding: 6px 12px;
-      border-radius: 999px;
-      white-space: nowrap;
-    }
-
-    .table-wrap {
-      width: 100%;
-      overflow-x: auto;
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.9rem;
-    }
-
-    th, td {
-      padding: 11px 12px;
-      text-align: left;
-      border-bottom: 1px solid var(--border);
-      white-space: nowrap;
-    }
-
-    th {
-      background: #f8fafc;
-      color: #374151;
-      font-size: 0.78rem;
-      text-transform: uppercase;
-      letter-spacing: 0.4px;
-    }
-
-    .empty-state {
-      text-align: center;
-      padding: 24px 12px;
-      color: var(--muted);
-      font-size: 0.92rem;
-    }
-
-    .badge-safe {
-      color: #166534;
-      background: #dcfce7;
-      padding: 3px 8px;
-      border-radius: 999px;
-      font-weight: 700;
-      font-size: 0.8rem;
-    }
-
-    .badge-warn {
-      color: #854d0e;
-      background: #fef9c3;
-      padding: 3px 8px;
-      border-radius: 999px;
-      font-weight: 700;
-      font-size: 0.8rem;
-    }
-
-    .badge-danger {
-      color: #991b1b;
-      background: #fee2e2;
-      padding: 3px 8px;
-      border-radius: 999px;
-      font-weight: 700;
-      font-size: 0.8rem;
-    }
+    .badge-safe { color: #166534; background: #dcfce7; padding: 3px 8px; border-radius: 999px; font-weight: 700; font-size: 0.8rem; }
+    .badge-warn { color: #854d0e; background: #fef9c3; padding: 3px 8px; border-radius: 999px; font-weight: 700; font-size: 0.8rem; }
+    .badge-danger { color: #991b1b; background: #fee2e2; padding: 3px 8px; border-radius: 999px; font-weight: 700; font-size: 0.8rem; }
   </style>
 </head>
 <body>
@@ -401,13 +172,11 @@
   </header>
 
   <main class="container">
-    <!-- Ô đầu trang: trạng thái tổng quan + 4 thông số (Xanh / Vàng / Đỏ) -->
     <section class="panel" id="top-four-params-box">
       <div id="status-banner">⏳ Đang tải dữ liệu cảm biến (7 ngày gần nhất)...</div>
       <div class="param-status-grid" id="water-status-list"></div>
     </section>
 
-    <!-- Bộ lọc 7 ngày gần nhất -->
     <section class="panel">
       <div class="filter-row">
         <span class="filter-label">NGÀY (7 NGÀY):</span>
@@ -417,7 +186,6 @@
       </div>
     </section>
 
-    <!-- 4 thẻ giá trị mới nhất -->
     <section class="metrics-grid">
       <div class="metric-card temp">
         <div class="metric-label">NHIỆT ĐỘ NƯỚC</div>
@@ -440,7 +208,6 @@
       </div>
     </section>
 
-    <!-- Nhật ký 7 ngày -->
     <section class="panel">
       <div class="log-header">
         <div>
@@ -475,116 +242,49 @@
   <script>
     const API_URL = "/api/sensors/data/";
 
+    function formatTwoDecimals(val) {
+      const num = Number(val);
+      if (val === null || val === undefined || val === "" || Number.isNaN(num)) {
+        return null;
+      }
+      return num.toFixed(2);
+    }
+
     function getStatusMeta(paramKey, val) {
       const num = Number(val);
       if (val === null || val === undefined || val === "" || Number.isNaN(num)) {
-        return {
-          level: "",
-          badge: "Chưa có dữ liệu",
-          note: "Đang chờ bản ghi từ thiết bị"
-        };
+        return { level: "", badge: "Chưa có dữ liệu", note: "Đang chờ bản ghi từ thiết bị" };
       }
 
       if (paramKey === "temperature") {
-        if (num < 15) {
-          return {
-            level: "danger",
-            badge: "Đỏ • Vượt ngưỡng",
-            note: "Cảnh báo: Nước quá lạnh (< 15°C)"
-          };
-        }
-        if (num > 30) {
-          return {
-            level: "danger",
-            badge: "Đỏ • Vượt ngưỡng",
-            note: "Cảnh báo: Nước quá nóng (> 30°C)"
-          };
-        }
+        if (num < 15) return { level: "danger", badge: "Đỏ • Vượt ngưỡng", note: "Cảnh báo: Nước quá lạnh (< 15.00°C)" };
+        if (num > 30) return { level: "danger", badge: "Đỏ • Vượt ngưỡng", note: "Cảnh báo: Nước quá nóng (> 30.00°C)" };
         if ((num >= 15 && num < 20) || (num > 28 && num <= 30)) {
-          return {
-            level: "warning",
-            badge: "Vàng • Đáng báo động",
-            note: "Cận biên nhiệt độ (15–20°C hoặc 28–30°C)"
-          };
+          return { level: "warning", badge: "Vàng • Đáng báo động", note: "Cận biên nhiệt độ (15.00–20.00°C hoặc 28.00–30.00°C)" };
         }
-        return {
-          level: "normal",
-          badge: "Xanh lá • An toàn",
-          note: "Vùng an toàn (20–28°C)"
-        };
+        return { level: "normal", badge: "Xanh lá • An toàn", note: "Vùng an toàn (20.00–28.00°C)" };
       }
 
       if (paramKey === "ph") {
-        if (num < 6) {
-          return {
-            level: "danger",
-            badge: "Đỏ • Vượt ngưỡng",
-            note: "Cảnh báo: Nước bị axit (< 6.0)"
-          };
-        }
-        if (num > 8) {
-          return {
-            level: "danger",
-            badge: "Đỏ • Vượt ngưỡng",
-            note: "Cảnh báo: Nước bị kiềm (> 8.0)"
-          };
-        }
+        if (num < 6) return { level: "danger", badge: "Đỏ • Vượt ngưỡng", note: "Cảnh báo: Nước bị axit (< 6.00)" };
+        if (num > 8) return { level: "danger", badge: "Đỏ • Vượt ngưỡng", note: "Cảnh báo: Nước bị kiềm (> 8.00)" };
         if ((num >= 6 && num < 6.5) || (num > 7.5 && num <= 8)) {
-          return {
-            level: "warning",
-            badge: "Vàng • Đáng báo động",
-            note: "Cận biên độ pH (6.0–6.5 hoặc 7.5–8.0)"
-          };
+          return { level: "warning", badge: "Vàng • Đáng báo động", note: "Cận biên độ pH (6.00–6.50 hoặc 7.50–8.00)" };
         }
-        return {
-          level: "normal",
-          badge: "Xanh lá • An toàn",
-          note: "Vùng an toàn (6.5–7.5)"
-        };
+        return { level: "normal", badge: "Xanh lá • An toàn", note: "Vùng an toàn (6.50–7.50)" };
       }
 
       if (paramKey === "turbidity") {
-        if (num > 50) {
-          return {
-            level: "danger",
-            badge: "Đỏ • Vượt ngưỡng",
-            note: "Cảnh báo chất lượng nước (> 50 NTU)"
-          };
-        }
-        if (num >= 25 && num <= 50) {
-          return {
-            level: "warning",
-            badge: "Vàng • Đáng báo động",
-            note: "Cảnh báo chất lượng nước (25–50 NTU)"
-          };
-        }
-        return {
-          level: "normal",
-          badge: "Xanh lá • An toàn",
-          note: "Vùng an toàn (< 25 NTU)"
-        };
+        if (num > 50) return { level: "danger", badge: "Đỏ • Vượt ngưỡng", note: "Cảnh báo chất lượng nước (> 50.00 NTU)" };
+        if (num >= 25 && num <= 50) return { level: "warning", badge: "Vàng • Đáng báo động", note: "Cảnh báo chất lượng nước (25.00–50.00 NTU)" };
+        return { level: "normal", badge: "Xanh lá • An toàn", note: "Vùng an toàn (< 25.00 NTU)" };
       }
 
-      // tds
-      if (num > 500) {
-        return {
-          level: "danger",
-          badge: "Đỏ • Vượt ngưỡng",
-          note: "Cảnh báo chất lượng nước và độ dẫn điện (> 500 ppm)"
-        };
-      }
+      if (num > 500) return { level: "danger", badge: "Đỏ • Vượt ngưỡng", note: "Cảnh báo chất lượng nước và độ dẫn điện (> 500.00 ppm)" };
       if (num < 100 || (num > 400 && num <= 500)) {
-        return {
-          level: "warning",
-          badge: "Vàng • Đáng báo động",
-          note: "Cảnh báo chất lượng nước và độ dẫn điện (< 100 hoặc 400–500 ppm)"
-        };
+        return { level: "warning", badge: "Vàng • Đáng báo động", note: "Cảnh báo chất lượng nước và độ dẫn điện (< 100.00 hoặc 400.00–500.00 ppm)" };
       }
-      return {
-        level: "normal",
-        badge: "Xanh lá • An toàn",
-        note: "Vùng an toàn (100–400 ppm)"
-      };
+      return { level: "normal", badge: "Xanh lá • An toàn", note: "Vùng an toàn (100.00–400.00 ppm)" };
     }
 
     function renderTopFourParams(latestItem) {
@@ -607,9 +307,8 @@
         if (meta.level === "danger") hasDanger = true;
         if (meta.level === "warning") hasWarning = true;
 
-        const displayVal = (sp.raw === null || sp.raw === undefined || sp.raw === "")
-          ? `--${sp.unit}`
-          : `${sp.raw}${sp.unit}`;
+        const fmtVal = formatTwoDecimals(sp.raw);
+        const displayVal = fmtVal === null ? `--${sp.unit}` : `${fmtVal}${sp.unit}`;
 
         return `
           <div class="param-pill ${meta.level}">
@@ -636,14 +335,15 @@
     }
 
     function renderCards(latestItem) {
-      document.getElementById("val-temp").textContent =
-        latestItem && latestItem.temperature !== null ? `${latestItem.temperature} °C` : "-- °C";
-      document.getElementById("val-ph").textContent =
-        latestItem && latestItem.ph !== null ? `${latestItem.ph}` : "--";
-      document.getElementById("val-turbidity").textContent =
-        latestItem && latestItem.turbidity !== null ? `${latestItem.turbidity} NTU` : "-- NTU";
-      document.getElementById("val-tds").textContent =
-        latestItem && latestItem.tds !== null ? `${latestItem.tds} ppm` : "-- ppm";
+      const t = formatTwoDecimals(latestItem?.temperature);
+      const p = formatTwoDecimals(latestItem?.ph);
+      const u = formatTwoDecimals(latestItem?.turbidity);
+      const s = formatTwoDecimals(latestItem?.tds);
+
+      document.getElementById("val-temp").textContent = t !== null ? `${t} °C` : "-- °C";
+      document.getElementById("val-ph").textContent = p !== null ? `${p}` : "--";
+      document.getElementById("val-turbidity").textContent = u !== null ? `${u} NTU` : "-- NTU";
+      document.getElementById("val-tds").textContent = s !== null ? `${s} ppm` : "-- ppm";
     }
 
     function rowStatusBadge(item) {
@@ -653,36 +353,34 @@
         getStatusMeta("turbidity", item.turbidity).level,
         getStatusMeta("tds", item.tds).level
       ];
-      if (levels.includes("danger")) {
-        return `<span class="badge-danger">${item.message || "Vượt ngưỡng"}</span>`;
-      }
-      if (levels.includes("warning")) {
-        return `<span class="badge-warn">Đáng báo động</span>`;
-      }
+      if (levels.includes("danger")) return `<span class="badge-danger">${item.message || "Vượt ngưỡng"}</span>`;
+      if (levels.includes("warning")) return `<span class="badge-warn">Đáng báo động</span>`;
       return `<span class="badge-safe">An toàn</span>`;
     }
 
     function renderHistoryTable(rows) {
       const tbody = document.getElementById("history-tbody");
       if (!rows || rows.length === 0) {
-        tbody.innerHTML = `
-          <tr>
-            <td colspan="6" class="empty-state">Không có bản ghi nào trong khoảng 7 ngày gần nhất cho lựa chọn này.</td>
-          </tr>
-        `;
+        tbody.innerHTML = `<tr><td colspan="6" class="empty-state">Không có bản ghi nào trong khoảng 7 ngày gần nhất cho lựa chọn này.</td></tr>`;
         return;
       }
 
-      tbody.innerHTML = rows.map((r) => `
-        <tr>
-          <td>${r.timestamp}</td>
-          <td>${r.temperature} °C</td>
-          <td>${r.ph}</td>
-          <td>${r.turbidity} NTU</td>
-          <td>${r.tds} ppm</td>
-          <td>${rowStatusBadge(r)}</td>
-        </tr>
-      `).join("");
+      tbody.innerHTML = rows.map((r) => {
+        const t = formatTwoDecimals(r.temperature) ?? "--";
+        const p = formatTwoDecimals(r.ph) ?? "--";
+        const u = formatTwoDecimals(r.turbidity) ?? "--";
+        const s = formatTwoDecimals(r.tds) ?? "--";
+        return `
+          <tr>
+            <td>${r.timestamp}</td>
+            <td>${t} °C</td>
+            <td>${p}</td>
+            <td>${u} NTU</td>
+            <td>${s} ppm</td>
+            <td>${rowStatusBadge(r)}</td>
+          </tr>
+        `;
+      }).join("");
     }
 
     function setDateBounds() {
@@ -690,7 +388,6 @@
       const today = new Date();
       const sevenDaysAgo = new Date();
       sevenDaysAgo.setDate(today.getDate() - 7);
-
       const fmt = (d) => d.toISOString().split("T")[0];
       input.max = fmt(today);
       input.min = fmt(sevenDaysAgo);
@@ -704,9 +401,7 @@
       try {
         const url = dateStr ? `${API_URL}?date=${encodeURIComponent(dateStr)}` : API_URL;
         const res = await fetch(url, { headers: { "X-Requested-With": "XMLHttpRequest" } });
-        if (!res.ok) {
-          throw new Error(`HTTP ${res.status}`);
-        }
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
         const rows = Array.isArray(data) ? data : [];
         const latest = rows.length > 0 ? rows[0] : null;
@@ -724,8 +419,7 @@
     }
 
     document.getElementById("btn-search").addEventListener("click", () => {
-      const dateVal = document.getElementById("filter-date").value;
-      loadSensorData(dateVal);
+      loadSensorData(document.getElementById("filter-date").value);
     });
 
     document.getElementById("btn-all-7d").addEventListener("click", () => {
