@@ -18,7 +18,7 @@
       --info: #2563eb;
     }
 
-    * { box-sizing: border-box; }
+- { box-sizing: border-box; }
 
     body {
       margin: 0;
@@ -257,126 +257,34 @@
       }
 
       if (paramKey === "temperature") {
-        if (num < 15) {
-          return {
-            level: "danger",
-            badge: "Đỏ • Nước quá lạnh",
-            note: "Nguy cơ sốc lạnh (< 15.00°C), cần sưởi ấm ngay"
-          };
+        if (num < 15) return { level: "danger", badge: "Đỏ • Vượt ngưỡng", note: "Cảnh báo: Nước quá lạnh (< 15.00°C)" };
+        if (num > 30) return { level: "danger", badge: "Đỏ • Vượt ngưỡng", note: "Cảnh báo: Nước quá nóng (> 30.00°C)" };
+        if ((num >= 15 && num < 20) || (num > 28 && num <= 30)) {
+          return { level: "warning", badge: "Vàng • Đáng báo động", note: "Cận biên nhiệt độ (15.00–20.00°C hoặc 28.00–30.00°C)" };
         }
-        if (num > 30) {
-          return {
-            level: "danger",
-            badge: "Đỏ • Nước quá nóng",
-            note: "Nguy cơ thiếu oxy (> 30.00°C), cần che nắng và tăng sục khí"
-          };
-        }
-        if (num >= 15 && num < 20) {
-          return {
-            level: "warning",
-            badge: "Vàng • Nước hơi lạnh",
-            note: "Nhiệt độ thấp cận biên (15.00–20.00°C), cần theo dõi"
-          };
-        }
-        if (num > 28 && num <= 30) {
-          return {
-            level: "warning",
-            badge: "Vàng • Nước hơi nóng",
-            note: "Nhiệt độ cao cận biên (28.00–30.00°C), cần theo dõi"
-          };
-        }
-        return {
-          level: "normal",
-          badge: "Xanh lá • Ổn định",
-          note: "Nhiệt độ lý tưởng, an toàn cho cá Koi (20.00–28.00°C)"
-        };
+        return { level: "normal", badge: "Xanh lá • An toàn", note: "Vùng an toàn (20.00–28.00°C)" };
       }
 
       if (paramKey === "ph") {
-        if (num < 6) {
-          return {
-            level: "danger",
-            badge: "Đỏ • Nước bị axit nặng",
-            note: "Môi trường axit (< 6.00), nguy cơ sốc cá, cần nâng pH"
-          };
+        if (num < 6) return { level: "danger", badge: "Đỏ • Vượt ngưỡng", note: "Cảnh báo: Nước bị axit (< 6.00)" };
+        if (num > 8) return { level: "danger", badge: "Đỏ • Vượt ngưỡng", note: "Cảnh báo: Nước bị kiềm (> 8.00)" };
+        if ((num >= 6 && num < 6.5) || (num > 7.5 && num <= 8)) {
+          return { level: "warning", badge: "Vàng • Đáng báo động", note: "Cận biên độ pH (6.00–6.50 hoặc 7.50–8.00)" };
         }
-        if (num > 8) {
-          return {
-            level: "danger",
-            badge: "Đỏ • Nước bị kiềm nặng",
-            note: "Môi trường kiềm (> 8.00), cần hạ pH và kiểm tra tảo"
-          };
-        }
-        if (num >= 6 && num < 6.5) {
-          return {
-            level: "warning",
-            badge: "Vàng • Nước hơi axit",
-            note: "Cận biên thấp (6.00–6.50), kiểm tra hệ đệm/CO2"
-          };
-        }
-        if (num > 7.5 && num <= 8) {
-          return {
-            level: "warning",
-            badge: "Vàng • Nước hơi kiềm",
-            note: "Cận biên cao (7.50–8.00), theo dõi độ cứng và tảo"
-          };
-        }
-        return {
-          level: "normal",
-          badge: "Xanh lá • Ổn định",
-          note: "Độ pH cân bằng, phù hợp cho cá Koi (6.50–7.50)"
-        };
+        return { level: "normal", badge: "Xanh lá • An toàn", note: "Vùng an toàn (6.50–7.50)" };
       }
 
       if (paramKey === "turbidity") {
-        if (num > 50) {
-          return {
-            level: "danger",
-            badge: "Đỏ • Nước quá đục",
-            note: "Nhiều cặn lơ lửng/tảo (> 50.00 NTU), cần vệ sinh lọc và hồ"
-          };
-        }
-        if (num >= 25 && num <= 50) {
-          return {
-            level: "warning",
-            badge: "Vàng • Nước hơi đục",
-            note: "Có cặn nhẹ (25.00–50.00 NTU), kiểm tra lọc cơ học"
-          };
-        }
-        return {
-          level: "normal",
-          badge: "Xanh lá • Nước trong",
-          note: "Nước sạch, ít cặn lơ lửng (< 25.00 NTU)"
-        };
+        if (num > 50) return { level: "danger", badge: "Đỏ • Vượt ngưỡng", note: "Cảnh báo chất lượng nước (> 50.00 NTU)" };
+        if (num >= 25 && num <= 50) return { level: "warning", badge: "Vàng • Đáng báo động", note: "Cảnh báo chất lượng nước (25.00–50.00 NTU)" };
+        return { level: "normal", badge: "Xanh lá • An toàn", note: "Vùng an toàn (< 25.00 NTU)" };
       }
 
-      // TDS
-      if (num > 500) {
-        return {
-          level: "danger",
-          badge: "Đỏ • Thừa chất hòa tan",
-          note: "Nước quá giàu khoáng/tạp chất (> 500.00 ppm), cần thay bớt nước"
-        };
+      if (num > 500) return { level: "danger", badge: "Đỏ • Vượt ngưỡng", note: "Cảnh báo chất lượng nước và độ dẫn điện (> 500.00 ppm)" };
+      if (num < 100 || (num > 400 && num <= 500)) {
+        return { level: "warning", badge: "Vàng • Đáng báo động", note: "Cảnh báo chất lượng nước và độ dẫn điện (< 100.00 hoặc 400.00–500.00 ppm)" };
       }
-      if (num < 100) {
-        return {
-          level: "warning",
-          badge: "Vàng • Thiếu khoáng/dưỡng chất",
-          note: "Nước thiếu chất hòa tan (< 100.00 ppm), cần bổ sung khoáng"
-        };
-      }
-      if (num > 400 && num <= 500) {
-        return {
-          level: "warning",
-          badge: "Vàng • Hơi thừa chất hòa tan",
-          note: "Nước hơi dư khoáng/tạp chất (400.00–500.00 ppm), theo dõi hệ lọc"
-        };
-      }
-      return {
-        level: "normal",
-        badge: "Xanh lá • Cân bằng",
-        note: "Hàm lượng khoáng và chất hòa tan ổn định (100.00–400.00 ppm)"
-      };
+      return { level: "normal", badge: "Xanh lá • An toàn", note: "Vùng an toàn (100.00–400.00 ppm)" };
     }
 
     function renderTopFourParams(latestItem) {
