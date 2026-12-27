@@ -1,6 +1,9 @@
 from datetime import datetime, time, timedelta
 import json
 import math
+import os
+import threading
+import requests
 from django.shortcuts import render
 from django.contrib.auth.decorators import login_required
 from django.http import JsonResponse
@@ -10,6 +13,10 @@ from .models import SensorData, UserDevice
 
 DEFAULT_DEVICE_ID = 'KOI_POND_01'
 MAX_HISTORY_ROWS = 200
+TELEGRAM_ALERT_COOLDOWN_SEC = int(os.environ.get('TELEGRAM_ALERT_COOLDOWN_SEC', '30'))
+
+_telegram_lock = threading.Lock()
+_last_telegram_alert_ts = {}
 
 
 @login_required(login_url='/accounts/login/')
@@ -25,6 +32,109 @@ def _to_finite_float(val):
     except (TypeError, ValueError):
         return None
     return num if math.isfinite(num) else None
+
+
+def _evaluate_values(temperature, ph, turbidity, tds):
+    t = float(temperature)
+    ph_val = float(ph)
+    turb = float(turbidity)
+    tds_val = float(tds)
+
+    if t < 15.0:
+        temp_state = {'level': 'danger', 'label': 'Đỏ - Vượt ngưỡng', 'note': 'Nước quá lạnh (< 15°C)'}
+    elif t > 30.0:
+        temp_state = {'level': 'danger', 'label': 'Đỏ - Vượt ngưỡng', 'note': 'Nước quá nóng (> 30°C)'}
+    elif (15.0 <= t < 20.0) or (28.0 < t <= 30.0):
+        temp_state = {'level': 'warning', 'label': 'Vàng - Đáng báo động', 'note': 'Cận biên nhiệt độ (15-20°C hoặc 28-30°C)'}
+    else:
+        temp_state = {'level': 'normal', 'label': 'Xanh lá - An toàn', 'note': 'Nhiệt độ tối ưu (20-28°C)'}
+
+    if ph_val < 6.0:
+        ph_state = {'level': 'danger', 'label': 'Đỏ - Vượt ngưỡng', 'note': 'Nước bị axit (< 6.0)'}
+    elif ph_val > 8.0:
+        ph_state = {'level': 'danger', 'label': 'Đỏ - Vượt ngưỡng', 'note': 'Nước bị kiềm (> 8.0)'}
+    elif (6.0 <= ph_val < 6.5) or (7.5 < ph_val <= 8.0):
+        ph_state = {'level': 'warning', 'label': 'Vàng - Đáng báo động', 'note': 'Cận biên pH (6.0-6.5 hoặc 7.5-8.0)'}
+    else:
+        ph_state = {'level': 'normal', 'label': 'Xanh lá - An toàn', 'note': 'pH tối ưu (6.5-7.5)'}
+
+    if turb > 50.0:
+        turb_state = {'level': 'danger', 'label': 'Đỏ - Vượt ngưỡng', 'note': 'Cảnh báo chất lượng nước (> 50 NTU)'}
+    elif 25.0 <= turb <= 50.0:
+        turb_state = {'level': 'warning', 'label': 'Vàng - Đáng báo động', 'note': 'Cảnh báo chất lượng nước (25-50 NTU)'}
+    else:
+        turb_state = {'level': 'normal', 'label': 'Xanh lá - An toàn', 'note': 'Độ đục an toàn (< 25 NTU)'}
+
+    if tds_val > 500.0:
+        tds_state = {'level': 'danger', 'label': 'Đỏ - Vượt ngưỡng', 'note': 'Cảnh báo chất lượng nước và độ dẫn điện (> 500 ppm)'}
+    elif (tds_val < 100.0) or (400.0 < tds_val <= 500.0):
+        tds_state = {'level': 'warning', 'label': 'Vàng - Đáng báo động', 'note': 'Cảnh báo chất lượng nước và độ dẫn điện (<100 hoặc 400-500 ppm)'}
+    else:
+        tds_state = {'level': 'normal', 'label': 'Xanh lá - An toàn', 'note': 'TDS an toàn (100-400 ppm)'}
+
+    statuses = {
+        'temperature': temp_state,
+        'ph': ph_state,
+        'turbidity': turb_state,
+        'tds': tds_state,
+    }
+    levels = [s['level'] for s in statuses.values()]
+    if 'danger' in levels:
+        severity = 'danger'
+    elif 'warning' in levels:
+        severity = 'warning'
+    else:
+        severity = 'normal'
+
+    return statuses, severity
+
+
+def _should_send_telegram(device_id, cooldown_sec=TELEGRAM_ALERT_COOLDOWN_SEC):
+    now_ts = timezone.now().timestamp()
+    with _telegram_lock:
+        last_ts = _last_telegram_alert_ts.get(device_id, 0.0)
+        if now_ts - last_ts < cooldown_sec:
+            return False
+        _last_telegram_alert_ts[device_id] = now_ts
+        return True
+
+
+def send_telegram_alert(device_id, temp, ph, tds, turb, severity, statuses):
+    bot_token = os.environ.get('TELEGRAM_BOT_TOKEN', '').strip()
+    chat_id = os.environ.get('TELEGRAM_CHAT_ID', '').strip()
+    if not bot_token or not chat_id:
+        return False
+
+    if not _should_send_telegram(device_id):
+        return False
+
+    header = '🚨 CẢNH BÁO NGUY HIỂM' if severity == 'danger' else '⚠️ CẢNH BÁO CHẤT LƯỢNG NƯỚC'
+    abnormal_notes = [
+        f"- {name}: {state['note']}"
+        for name, state in statuses.items()
+        if state['level'] != 'normal'
+    ]
+    abnormal_block = '\n'.join(abnormal_notes) if abnormal_notes else '- Vượt ngưỡng vận hành'
+
+    message = (
+        f"{header} - {device_id}\n"
+        f"• Nhiệt độ: {temp:.2f} °C\n"
+        f"• pH: {ph:.2f}\n"
+        f"• TDS: {tds:.1f} ppm\n"
+        f"• Độ đục: {turb:.1f} NTU\n"
+        f"Chi tiết:\n{abnormal_block}"
+    )
+
+    url = f"https://api.telegram.org/bot{bot_token}/sendMessage"
+    try:
+        resp = requests.post(
+            url,
+            json={'chat_id': chat_id, 'text': message},
+            timeout=5
+        )
+        return resp.status_code == 200
+    except Exception:
+        return False
 
 
 @csrf_exempt
@@ -66,7 +176,18 @@ def api_upload_data(request):
             tds=tds,
             ph=ph
         )
-        return JsonResponse({'status': 'success', 'message': 'Data saved successfully!'})
+
+        statuses, severity = _evaluate_values(temp, ph, turb, tds)
+        telegram_sent = False
+        if severity in ('warning', 'danger'):
+            telegram_sent = send_telegram_alert(device_id, temp, ph, tds, turb, severity, statuses)
+
+        return JsonResponse({
+            'status': 'success',
+            'message': 'Data saved successfully!',
+            'severity': severity,
+            'telegram_sent': telegram_sent,
+        })
     except json.JSONDecodeError:
         return JsonResponse({'status': 'error', 'message': 'Invalid JSON payload'}, status=400)
     except Exception as e:
@@ -74,58 +195,7 @@ def api_upload_data(request):
 
 
 def evaluate_four_params(item):
-    t = float(item.temperature)
-    ph = float(item.ph)
-    turb = float(item.turbidity)
-    tds = float(item.tds)
-
-    if t < 15.0:
-        temp_state = {'level': 'danger', 'label': 'Đỏ - Vượt ngưỡng', 'note': 'Nước quá lạnh (< 15°C)'}
-    elif t > 30.0:
-        temp_state = {'level': 'danger', 'label': 'Đỏ - Vượt ngưỡng', 'note': 'Nước quá nóng (> 30°C)'}
-    elif (15.0 <= t < 20.0) or (28.0 < t <= 30.0):
-        temp_state = {'level': 'warning', 'label': 'Vàng - Đáng báo động', 'note': 'Cận biên nhiệt độ (15-20°C hoặc 28-30°C)'}
-    else:
-        temp_state = {'level': 'normal', 'label': 'Xanh lá - An toàn', 'note': 'Nhiệt độ tối ưu (20-28°C)'}
-
-    if ph < 6.0:
-        ph_state = {'level': 'danger', 'label': 'Đỏ - Vượt ngưỡng', 'note': 'Nước bị axit (< 6.0)'}
-    elif ph > 8.0:
-        ph_state = {'level': 'danger', 'label': 'Đỏ - Vượt ngưỡng', 'note': 'Nước bị kiềm (> 8.0)'}
-    elif (6.0 <= ph < 6.5) or (7.5 < ph <= 8.0):
-        ph_state = {'level': 'warning', 'label': 'Vàng - Đáng báo động', 'note': 'Cận biên pH (6.0-6.5 hoặc 7.5-8.0)'}
-    else:
-        ph_state = {'level': 'normal', 'label': 'Xanh lá - An toàn', 'note': 'pH tối ưu (6.5-7.5)'}
-
-    if turb > 50.0:
-        turb_state = {'level': 'danger', 'label': 'Đỏ - Vượt ngưỡng', 'note': 'Cảnh báo chất lượng nước (> 50 NTU)'}
-    elif 25.0 <= turb <= 50.0:
-        turb_state = {'level': 'warning', 'label': 'Vàng - Đáng báo động', 'note': 'Cảnh báo chất lượng nước (25-50 NTU)'}
-    else:
-        turb_state = {'level': 'normal', 'label': 'Xanh lá - An toàn', 'note': 'Độ đục an toàn (< 25 NTU)'}
-
-    if tds > 500.0:
-        tds_state = {'level': 'danger', 'label': 'Đỏ - Vượt ngưỡng', 'note': 'Cảnh báo chất lượng nước và độ dẫn điện (> 500 ppm)'}
-    elif (tds < 100.0) or (400.0 < tds <= 500.0):
-        tds_state = {'level': 'warning', 'label': 'Vàng - Đáng báo động', 'note': 'Cảnh báo chất lượng nước và độ dẫn điện (<100 hoặc 400-500 ppm)'}
-    else:
-        tds_state = {'level': 'normal', 'label': 'Xanh lá - An toàn', 'note': 'TDS an toàn (100-400 ppm)'}
-
-    statuses = {
-        'temperature': temp_state,
-        'ph': ph_state,
-        'turbidity': turb_state,
-        'tds': tds_state,
-    }
-    levels = [s['level'] for s in statuses.values()]
-    if 'danger' in levels:
-        severity = 'danger'
-    elif 'warning' in levels:
-        severity = 'warning'
-    else:
-        severity = 'normal'
-
-    return statuses, severity
+    return _evaluate_values(item.temperature, item.ph, item.turbidity, item.tds)
 
 
 def _resolve_user_device_id(user):
