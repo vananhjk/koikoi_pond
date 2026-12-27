@@ -1,5 +1,6 @@
 from datetime import datetime, time, timedelta
 import json
+import math
 from django.shortcuts import render
 from django.contrib.auth.decorators import login_required
 from django.http import JsonResponse
@@ -7,62 +8,69 @@ from django.views.decorators.csrf import csrf_exempt
 from django.utils import timezone
 from .models import SensorData, UserDevice
 
+DEFAULT_DEVICE_ID = 'KOI_POND_01'
+MAX_HISTORY_ROWS = 200
+
 
 @login_required(login_url='/accounts/login/')
 def index(request):
     return render(request, 'sensors/dashboard.html')
 
 
-def _to_float_or_none(val):
-    if val is None or val == "":
+def _to_finite_float(val):
+    if val is None or isinstance(val, bool) or val == "":
         return None
     try:
-        return float(val)
+        num = float(val)
     except (TypeError, ValueError):
         return None
+    return num if math.isfinite(num) else None
 
 
 @csrf_exempt
 def api_upload_data(request):
-    if request.method == 'POST':
-        try:
-            data = json.loads(request.body)
-            device_id = data.get('device_id', 'KOI_POND_01')
-            provided_key = request.headers.get('X-Device-Key')
+    if request.method != 'POST':
+        return JsonResponse({'status': 'error', 'message': 'Only POST method allowed'}, status=405)
 
-            try:
-                user_device = UserDevice.objects.get(device_id=device_id, is_active_sub=True)
-                if user_device.api_key:
-                    if not provided_key or provided_key != user_device.api_key:
-                        return JsonResponse(
-                            {'status': 'error', 'message': 'Invalid or missing X-Device-Key'},
-                            status=403
-                        )
-            except UserDevice.DoesNotExist:
-                pass
+    try:
+        data = json.loads(request.body)
+        if not isinstance(data, dict):
+            return JsonResponse({'status': 'error', 'message': 'JSON body must be an object'}, status=400)
 
-            temp = _to_float_or_none(data.get('temperature'))
-            ph = _to_float_or_none(data.get('ph'))
-            turb = _to_float_or_none(data.get('turbidity'))
-            tds = _to_float_or_none(data.get('tds'))
+        device_id = str(data.get('device_id') or DEFAULT_DEVICE_ID).strip()
+        provided_key = request.headers.get('X-Device-Key')
 
-            if None in (temp, ph, turb, tds):
+        user_device = UserDevice.objects.filter(device_id=device_id, is_active_sub=True).first()
+        if user_device and user_device.api_key:
+            if not provided_key or provided_key != user_device.api_key:
                 return JsonResponse(
-                    {'status': 'error', 'message': 'Missing or invalid numeric sensor values'},
-                    status=400
+                    {'status': 'error', 'message': 'Invalid or missing X-Device-Key'},
+                    status=403
                 )
 
-            SensorData.objects.create(
-                device_id=device_id,
-                temperature=temp,
-                turbidity=turb,
-                tds=tds,
-                ph=ph
+        temp = _to_finite_float(data.get('temperature'))
+        ph = _to_finite_float(data.get('ph'))
+        turb = _to_finite_float(data.get('turbidity'))
+        tds = _to_finite_float(data.get('tds'))
+
+        if None in (temp, ph, turb, tds):
+            return JsonResponse(
+                {'status': 'error', 'message': 'Missing or invalid numeric sensor values'},
+                status=400
             )
-            return JsonResponse({'status': 'success', 'message': 'Data saved successfully!'})
-        except Exception as e:
-            return JsonResponse({'status': 'error', 'message': str(e)}, status=400)
-    return JsonResponse({'status': 'error', 'message': 'Only POST method allowed'}, status=405)
+
+        SensorData.objects.create(
+            device_id=device_id,
+            temperature=temp,
+            turbidity=turb,
+            tds=tds,
+            ph=ph
+        )
+        return JsonResponse({'status': 'success', 'message': 'Data saved successfully!'})
+    except json.JSONDecodeError:
+        return JsonResponse({'status': 'error', 'message': 'Invalid JSON payload'}, status=400)
+    except Exception as e:
+        return JsonResponse({'status': 'error', 'message': str(e)}, status=400)
 
 
 def evaluate_four_params(item):
@@ -72,51 +80,62 @@ def evaluate_four_params(item):
     tds = float(item.tds)
 
     if t < 15.0:
-        temp_state = {'level': 'danger', 'label': 'Đỏ - Vượt ngưỡng', 'note': 'Nước quá lạnh'}
+        temp_state = {'level': 'danger', 'label': 'Đỏ - Vượt ngưỡng', 'note': 'Nước quá lạnh (< 15°C)'}
     elif t > 30.0:
-        temp_state = {'level': 'danger', 'label': 'Đỏ - Vượt ngưỡng', 'note': 'Nước quá nóng'}
+        temp_state = {'level': 'danger', 'label': 'Đỏ - Vượt ngưỡng', 'note': 'Nước quá nóng (> 30°C)'}
     elif (15.0 <= t < 20.0) or (28.0 < t <= 30.0):
         temp_state = {'level': 'warning', 'label': 'Vàng - Đáng báo động', 'note': 'Cận biên nhiệt độ (15-20°C hoặc 28-30°C)'}
     else:
         temp_state = {'level': 'normal', 'label': 'Xanh lá - An toàn', 'note': 'Nhiệt độ tối ưu (20-28°C)'}
 
     if ph < 6.0:
-        ph_state = {'level': 'danger', 'label': 'Đỏ - Vượt ngưỡng', 'note': 'Nước bị axit'}
+        ph_state = {'level': 'danger', 'label': 'Đỏ - Vượt ngưỡng', 'note': 'Nước bị axit (< 6.0)'}
     elif ph > 8.0:
-        ph_state = {'level': 'danger', 'label': 'Đỏ - Vượt ngưỡng', 'note': 'Nước bị kiềm'}
+        ph_state = {'level': 'danger', 'label': 'Đỏ - Vượt ngưỡng', 'note': 'Nước bị kiềm (> 8.0)'}
     elif (6.0 <= ph < 6.5) or (7.5 < ph <= 8.0):
         ph_state = {'level': 'warning', 'label': 'Vàng - Đáng báo động', 'note': 'Cận biên pH (6.0-6.5 hoặc 7.5-8.0)'}
     else:
         ph_state = {'level': 'normal', 'label': 'Xanh lá - An toàn', 'note': 'pH tối ưu (6.5-7.5)'}
 
     if turb > 50.0:
-        turb_state = {'level': 'danger', 'label': 'Đỏ - Vượt ngưỡng', 'note': 'Cảnh báo chất lượng nước'}
+        turb_state = {'level': 'danger', 'label': 'Đỏ - Vượt ngưỡng', 'note': 'Cảnh báo chất lượng nước (> 50 NTU)'}
     elif 25.0 <= turb <= 50.0:
         turb_state = {'level': 'warning', 'label': 'Vàng - Đáng báo động', 'note': 'Cảnh báo chất lượng nước (25-50 NTU)'}
     else:
         turb_state = {'level': 'normal', 'label': 'Xanh lá - An toàn', 'note': 'Độ đục an toàn (< 25 NTU)'}
 
     if tds > 500.0:
-        tds_state = {'level': 'danger', 'label': 'Đỏ - Vượt ngưỡng', 'note': 'Cảnh báo chất lượng nước và độ dẫn điện'}
+        tds_state = {'level': 'danger', 'label': 'Đỏ - Vượt ngưỡng', 'note': 'Cảnh báo chất lượng nước và độ dẫn điện (> 500 ppm)'}
     elif (tds < 100.0) or (400.0 < tds <= 500.0):
         tds_state = {'level': 'warning', 'label': 'Vàng - Đáng báo động', 'note': 'Cảnh báo chất lượng nước và độ dẫn điện (<100 hoặc 400-500 ppm)'}
     else:
         tds_state = {'level': 'normal', 'label': 'Xanh lá - An toàn', 'note': 'TDS an toàn (100-400 ppm)'}
 
-    return {
+    statuses = {
         'temperature': temp_state,
         'ph': ph_state,
         'turbidity': turb_state,
         'tds': tds_state,
     }
+    levels = [s['level'] for s in statuses.values()]
+    if 'danger' in levels:
+        severity = 'danger'
+    elif 'warning' in levels:
+        severity = 'warning'
+    else:
+        severity = 'normal'
+
+    return statuses, severity
+
+
+def _resolve_user_device_id(user):
+    device = UserDevice.objects.filter(user=user).only('device_id').first()
+    return device.device_id if device and device.device_id else DEFAULT_DEVICE_ID
 
 
 @login_required(login_url='/accounts/login/')
 def get_sensor_data_api(request):
-    try:
-        device_id = request.user.device.device_id
-    except Exception:
-        device_id = 'KOI_POND_01'
+    device_id = _resolve_user_device_id(request.user)
 
     tz = timezone.get_current_timezone()
     now_local = timezone.localtime(timezone.now(), tz)
@@ -138,21 +157,23 @@ def get_sensor_data_api(request):
             day_end = day_start + timedelta(days=1)
             queryset = queryset.filter(timestamp__gte=day_start, timestamp__lt=day_end)
         except ValueError:
-            pass
+            return JsonResponse({'status': 'error', 'message': 'Invalid date format (YYYY-MM-DD)'}, status=400)
 
-    data_list = [
-        {
+    data_list = []
+    for item in queryset[:MAX_HISTORY_ROWS]:
+        statuses, severity = evaluate_four_params(item)
+        data_list.append({
             'temperature': item.temperature,
             'ph': item.ph,
             'turbidity': item.turbidity,
             'tds': item.tds,
             'timestamp': timezone.localtime(item.timestamp, tz).strftime('%H:%M:%S %d/%m/%Y'),
             'warning': item.is_warning(),
+            'severity': severity,
             'message': item.get_warning_message(),
-            'parameter_statuses': evaluate_four_params(item),
-        }
-        for item in queryset[:200]
-    ]
+            'parameter_statuses': statuses,
+        })
+
     return JsonResponse(data_list, safe=False)
 
 
