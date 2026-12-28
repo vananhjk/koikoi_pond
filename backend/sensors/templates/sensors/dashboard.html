@@ -241,7 +241,7 @@
       <div class="log-header">
         <div>
           <h2 class="log-title">📋 Nhật ký dữ liệu (6:00, 12:00, 21:00 &amp; Cảnh báo vượt ngưỡng)</h2>
-          <div class="log-sub">Hiển thị liên tục trên LCD • Gửi server vào 3 mốc cố định khi ổn định hoặc ngay khi vượt ngưỡng (cảnh báo mỗi 30s, Telegram mỗi 2 phút)</div>
+          <div class="log-sub">LCD cập nhật mỗi 2s • Web poll mỗi 2s • Gửi server 3 mốc cố định khi ổn định, ngay khi vượt ngưỡng (web 30s, Telegram 2 phút) &amp; khi ổn định lại</div>
         </div>
       </div>
 
@@ -269,9 +269,10 @@
 
   <script>
     const API_URL = "/api/sensors/data/";
-    const ALERT_POLL_INTERVAL_MS = 30000;
+    const DASHBOARD_POLL_INTERVAL_MS = 2000;
     let activeDateFilter = "";
     let pollTimerId = null;
+    let isFetching = false;
 
     function formatDecimals(val, decimals) {
       const num = Number(val);
@@ -330,17 +331,6 @@
         return { level: "warning", badge: "Vàng • Đáng báo động", note: "Cảnh báo chất lượng nước và độ dẫn điện (< 100.0 hoặc 400.0–500.0 ppm)" };
       }
       return { level: "normal", badge: "Xanh lá • An toàn", note: "Vùng an toàn (100.0–400.0 ppm)" };
-    }
-
-    function isItemOutOfRange(item) {
-      if (!item) return false;
-      const levels = [
-        getStatusMeta("temperature", item.temperature).level,
-        getStatusMeta("ph", item.ph).level,
-        getStatusMeta("turbidity", item.turbidity).level,
-        getStatusMeta("tds", item.tds).level
-      ];
-      return levels.includes("danger") || levels.includes("warning");
     }
 
     function renderTopFourParams(latestItem) {
@@ -455,22 +445,22 @@
       input.min = fmt(minDate);
     }
 
-    function scheduleAlertPoll(enabled) {
+    function startDashboardPoll() {
       if (pollTimerId !== null) {
         clearInterval(pollTimerId);
-        pollTimerId = null;
       }
-      if (enabled) {
-        pollTimerId = setInterval(() => {
-          if (!document.hidden) {
-            loadSensorData(activeDateFilter, { silent: true });
-          }
-        }, ALERT_POLL_INTERVAL_MS);
-      }
+      pollTimerId = setInterval(() => {
+        if (!document.hidden) {
+          loadSensorData(activeDateFilter, { silent: true });
+        }
+      }, DASHBOARD_POLL_INTERVAL_MS);
     }
 
     async function loadSensorData(dateStr = "", options = {}) {
       const { silent = false } = options;
+      if (isFetching) return;
+      isFetching = true;
+
       activeDateFilter = dateStr;
       const banner = document.getElementById("status-banner");
 
@@ -493,7 +483,6 @@
         renderTopFourParams(latest);
         renderCards(latest);
         renderHistoryTable(rows);
-        scheduleAlertPoll(isItemOutOfRange(latest));
       } catch (err) {
         if (!silent) {
           renderTopFourParams(null);
@@ -502,6 +491,8 @@
           banner.classList.add("banner-danger");
           banner.textContent = `❌ Không thể tải dữ liệu từ API (${err.message}).`;
         }
+      } finally {
+        isFetching = false;
       }
     }
 
@@ -522,6 +513,7 @@
 
     setDateBounds();
     loadSensorData("");
+    startDashboardPoll();
   </script>
 </body>
 </html>
