@@ -30,7 +30,7 @@ constexpr float TURB_NTU_MAX = 1000.0f;
 const long GMT_OFFSET_SEC = 7 * 3600;
 const int DAYLIGHT_OFFSET_SEC = 0;
 
-// Chống gửi cảnh báo lặp liên tục mỗi vài giây (60 giây)
+// Đẩy dữ liệu cảnh báo lên web mỗi 30 giây khi còn vượt ngưỡng
 const unsigned long ALERT_COOLDOWN_MS = 30000;
 unsigned long lastAlertSendMs = 0;
 bool wasOutOfRange = false;
@@ -301,9 +301,14 @@ void loop() {
     }
     wasOutOfRange = true;
   } else {
-    wasOutOfRange = false;
+    // Vừa hết vượt ngưỡng -> gửi ngay 1 bản ghi ổn định để web cập nhật tức thì
+    if (wasOutOfRange) {
+      sendSensorPayload(waterTemp, phValue, tdsPpm, turbidityNtu);
+      wasOutOfRange = false;
+      hasSentAlertBefore = false;
+    }
 
-    // Nước ổn định -> chỉ gửi vào 3 mốc: 6h sáng, 12h trưa, 21h tối
+    // Nước ổn định -> gửi định kỳ vào 3 mốc: 6h sáng, 12h trưa, 21h tối
     struct tm timeinfo;
     if (getLocalTime(&timeinfo, 200)) {
       int hour = timeinfo.tm_hour;

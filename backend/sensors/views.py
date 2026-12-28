@@ -13,7 +13,7 @@ from .models import SensorData, UserDevice
 
 DEFAULT_DEVICE_ID = 'KOI_POND_01'
 MAX_HISTORY_ROWS = 200
-TELEGRAM_ALERT_COOLDOWN_SEC = int(os.environ.get('TELEGRAM_ALERT_COOLDOWN_SEC', '30'))
+TELEGRAM_ALERT_COOLDOWN_SEC = int(os.environ.get('TELEGRAM_ALERT_COOLDOWN_SEC', '120'))
 
 _telegram_lock = threading.Lock()
 _last_telegram_alert_ts = {}
@@ -181,6 +181,10 @@ def api_upload_data(request):
         telegram_sent = False
         if severity in ('warning', 'danger'):
             telegram_sent = send_telegram_alert(device_id, temp, ph, tds, turb, severity, statuses)
+        else:
+            # Khi nước ổn định trở lại, reset mốc cooldown để lần vượt ngưỡng kế tiếp báo ngay
+            with _telegram_lock:
+                _last_telegram_alert_ts.pop(device_id, None)
 
         return JsonResponse({
             'status': 'success',
