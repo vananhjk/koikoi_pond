@@ -18,9 +18,7 @@
       --info: #2563eb;
     }
 
-
     * { box-sizing: border-box; }
-
 
     body {
       margin: 0;
@@ -28,7 +26,6 @@
       background: var(--bg);
       color: var(--text);
     }
-
 
     .topbar {
       background: #0f172a;
@@ -42,11 +39,9 @@
       gap: 12px;
     }
 
-
     .brand-title { font-size: 1.15rem; font-weight: 800; letter-spacing: 0.4px; }
     .brand-title span { color: #f43f5e; }
     .brand-sub { font-size: 0.8rem; color: #cbd5e1; }
-
 
     .user-actions { display: flex; align-items: center; gap: 10px; }
     .user-badge {
@@ -58,7 +53,6 @@
       font-weight: 600;
       border: 1px solid #334155;
     }
-
 
     .btn-logout {
       background: #dc2626;
@@ -72,7 +66,6 @@
     }
     .btn-logout:hover { background: #b91c1c; }
 
-
     .container { max-width: 1120px; margin: 20px auto 40px; padding: 0 16px; }
     .panel {
       background: var(--card);
@@ -82,7 +75,6 @@
       margin-bottom: 16px;
       box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
     }
-
 
     #status-banner {
       padding: 12px 16px;
@@ -96,14 +88,12 @@
     #status-banner.banner-warning { background: #fefce8; border-color: #fde047; color: #713f12; }
     #status-banner.banner-danger { background: #fef2f2; border-color: #fca5a5; color: #7f1d1d; }
 
-
     .param-status-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
       gap: 12px;
       margin-top: 12px;
     }
-
 
     .param-pill {
       border-radius: 10px;
@@ -116,11 +106,9 @@
     .param-pill.warning { background: #fefce8; border-color: #fef08a; border-left-color: var(--warning); color: #713f12; }
     .param-pill.danger { background: #fef2f2; border-color: #fecaca; border-left-color: var(--danger); color: #7f1d1d; }
 
-
     .param-pill-title { font-weight: 700; font-size: 0.96rem; }
     .param-pill-badge { font-size: 0.84rem; font-weight: 700; margin-top: 4px; }
     .param-pill-note { font-size: 0.8rem; margin-top: 3px; opacity: 0.92; }
-
 
     .filter-row { display: flex; align-items: center; justify-content: flex-end; gap: 10px; flex-wrap: wrap; }
     .filter-label { font-size: 0.82rem; font-weight: 800; color: #374151; letter-spacing: 0.4px; }
@@ -130,10 +118,8 @@
     .btn-secondary { background: #e5e7eb; color: #111827; border: none; padding: 9px 14px; border-radius: 8px; font-weight: 700; font-size: 0.88rem; cursor: pointer; }
     .btn-secondary:hover { background: #d1d5db; }
 
-
     .metrics-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin-bottom: 16px; }
     @media (max-width: 720px) { .metrics-grid { grid-template-columns: 1fr; } }
-
 
     .metric-card {
       background: var(--card);
@@ -148,15 +134,12 @@
     .metric-card.turbidity { border-top-color: var(--warning); }
     .metric-card.tds { border-top-color: var(--info); }
 
-
     .metric-label { font-size: 0.78rem; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
     .metric-value { font-size: 2rem; font-weight: 800; margin-top: 10px; color: var(--text); }
-
 
     .log-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
     .log-title { font-size: 1.05rem; font-weight: 800; margin: 0; }
     .log-sub { font-size: 0.85rem; color: var(--muted); margin-top: 4px; }
-
 
     .table-wrap { width: 100%; overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
@@ -164,20 +147,11 @@
     th { background: #f8fafc; color: #374151; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.4px; }
     .empty-state { text-align: center; padding: 24px 12px; color: var(--muted); font-size: 0.92rem; }
 
-
     .badge-safe { color: #166534; background: #dcfce7; padding: 3px 8px; border-radius: 999px; font-weight: 700; font-size: 0.8rem; }
     .badge-warn { color: #854d0e; background: #fef9c3; padding: 3px 8px; border-radius: 999px; font-weight: 700; font-size: 0.8rem; }
     .badge-danger { color: #991b1b; background: #fee2e2; padding: 3px 8px; border-radius: 999px; font-weight: 700; font-size: 0.8rem; }
 
-
-    .metric-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-
+    .metric-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
     .metric-time {
       font-size: 0.78rem;
       font-weight: 700;
@@ -188,13 +162,7 @@
       border-radius: 999px;
       white-space: nowrap;
     }
-
-
-    .date-display-value {
-      font-size: 0.95rem;
-      font-weight: 800;
-      color: var(--text);
-    }
+    .date-display-value { font-size: 0.95rem; font-weight: 800; color: var(--text); }
   </style>
 </head>
 <body>
@@ -206,7 +174,6 @@
       </div>
     </div>
 
-
     <div class="user-actions">
       <div class="user-badge">Tài khoản: <strong>{{ request.user.username }}</strong></div>
       <form method="post" action="{% url 'logout' %}" style="margin: 0;">
@@ -216,21 +183,25 @@
     </div>
   </header>
 
-
   <main class="container">
     <section class="panel" id="top-four-params-box">
       <div id="status-banner">⏳ Đang tải dữ liệu cảm biến...</div>
       <div class="param-status-grid" id="water-status-list"></div>
     </section>
 
-
     <section class="panel">
-      <div class="filter-row" style="justify-content: flex-start;">
-        <span class="filter-label">NGÀY:</span>
-        <span id="display-date" class="date-display-value">--/--/----</span>
+      <div class="filter-row" style="justify-content: space-between;">
+        <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+          <span class="filter-label">NGÀY:</span>
+          <span id="display-date" class="date-display-value">--/--/----</span>
+          <input type="date" id="filter-date" class="date-input" />
+        </div>
+        <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+          <button type="button" id="btn-search" class="btn-dark">Lọc ngày</button>
+          <button type="button" id="btn-all-7d" class="btn-secondary">7 ngày gần nhất</button>
+        </div>
       </div>
     </section>
-
 
     <section class="metrics-grid">
       <div class="metric-card temp">
@@ -241,7 +212,6 @@
         <div class="metric-value" id="val-temp">-- °C</div>
       </div>
 
-
       <div class="metric-card ph">
         <div class="metric-header">
           <div class="metric-label">ĐỘ PH</div>
@@ -250,7 +220,6 @@
         <div class="metric-value" id="val-ph">--</div>
       </div>
 
-
       <div class="metric-card turbidity">
         <div class="metric-header">
           <div class="metric-label">ĐỘ ĐỤC (TURBIDITY)</div>
@@ -258,7 +227,6 @@
         </div>
         <div class="metric-value" id="val-turbidity">-- NTU</div>
       </div>
-
 
       <div class="metric-card tds">
         <div class="metric-header">
@@ -269,15 +237,13 @@
       </div>
     </section>
 
-
     <section class="panel">
       <div class="log-header">
         <div>
           <h2 class="log-title">📋 Nhật ký dữ liệu (6:00, 12:00, 21:00 &amp; Cảnh báo vượt ngưỡng)</h2>
-          <div class="log-sub">Hiển thị liên tục trên LCD • Gửi server vào 3 mốc cố định khi ổn định hoặc ngay khi vượt ngưỡng</div>
+          <div class="log-sub">Hiển thị liên tục trên LCD • Gửi server vào 3 mốc cố định khi ổn định hoặc ngay khi vượt ngưỡng (cảnh báo mỗi 30s, Telegram mỗi 2 phút)</div>
         </div>
       </div>
-
 
       <div class="table-wrap">
         <table>
@@ -301,13 +267,11 @@
     </section>
   </main>
 
-
   <script>
     const API_URL = "/api/sensors/data/";
     const ALERT_POLL_INTERVAL_MS = 30000;
     let activeDateFilter = "";
     let pollTimerId = null;
-
 
     function formatDecimals(val, decimals) {
       const num = Number(val);
@@ -317,19 +281,25 @@
       return num.toFixed(decimals);
     }
 
-
     function formatParamValue(paramKey, val) {
       const decimals = paramKey === "temperature" ? 2 : 1;
       return formatDecimals(val, decimals);
     }
 
+    function splitTimestamp(ts) {
+      if (!ts || typeof ts !== "string") return { time: "--:--", date: "--/--/----" };
+      const parts = ts.trim().split(/\s+/);
+      return {
+        time: parts[0] || "--:--",
+        date: parts[1] || "--/--/----"
+      };
+    }
 
     function getStatusMeta(paramKey, val) {
       const num = Number(val);
       if (val === null || val === undefined || val === "" || Number.isNaN(num)) {
         return { level: "", badge: "Chưa có dữ liệu", note: "Đang chờ bản ghi từ thiết bị" };
       }
-
 
       if (paramKey === "temperature") {
         if (num < 15) return { level: "danger", badge: "Đỏ • Vượt ngưỡng", note: "Cảnh báo: Nước quá lạnh (< 15.00°C)" };
@@ -340,7 +310,6 @@
         return { level: "normal", badge: "Xanh lá • An toàn", note: "Vùng an toàn (20.00–28.00°C)" };
       }
 
-
       if (paramKey === "ph") {
         if (num < 6) return { level: "danger", badge: "Đỏ • Vượt ngưỡng", note: "Cảnh báo: Nước bị axit (< 6.0)" };
         if (num > 8) return { level: "danger", badge: "Đỏ • Vượt ngưỡng", note: "Cảnh báo: Nước bị kiềm (> 8.0)" };
@@ -350,13 +319,11 @@
         return { level: "normal", badge: "Xanh lá • An toàn", note: "Vùng an toàn (6.5–7.5)" };
       }
 
-
       if (paramKey === "turbidity") {
         if (num > 50) return { level: "danger", badge: "Đỏ • Vượt ngưỡng", note: "Cảnh báo chất lượng nước (> 50.0 NTU)" };
         if (num >= 25 && num <= 50) return { level: "warning", badge: "Vàng • Đáng báo động", note: "Cảnh báo chất lượng nước (25.0–50.0 NTU)" };
         return { level: "normal", badge: "Xanh lá • An toàn", note: "Vùng an toàn (< 25.0 NTU)" };
       }
-
 
       if (num > 500) return { level: "danger", badge: "Đỏ • Vượt ngưỡng", note: "Cảnh báo chất lượng nước và độ dẫn điện (> 500.0 ppm)" };
       if (num < 100 || (num > 400 && num <= 500)) {
@@ -364,7 +331,6 @@
       }
       return { level: "normal", badge: "Xanh lá • An toàn", note: "Vùng an toàn (100.0–400.0 ppm)" };
     }
-
 
     function isItemOutOfRange(item) {
       if (!item) return false;
@@ -377,12 +343,10 @@
       return levels.includes("danger") || levels.includes("warning");
     }
 
-
     function renderTopFourParams(latestItem) {
       const container = document.getElementById("water-status-list");
       const banner = document.getElementById("status-banner");
       if (!container || !banner) return;
-
 
       const specs = [
         { key: "temperature", label: "Nhiệt độ", unit: " °C", raw: latestItem?.temperature },
@@ -391,20 +355,16 @@
         { key: "tds", label: "TDS", unit: " ppm", raw: latestItem?.tds }
       ];
 
-
       let hasDanger = false;
       let hasWarning = false;
-
 
       container.innerHTML = specs.map((sp) => {
         const meta = getStatusMeta(sp.key, sp.raw);
         if (meta.level === "danger") hasDanger = true;
         if (meta.level === "warning") hasWarning = true;
 
-
         const fmtVal = formatParamValue(sp.key, sp.raw);
         const displayVal = fmtVal === null ? `--${sp.unit}` : `${fmtVal}${sp.unit}`;
-
 
         return `
           <div class="param-pill ${meta.level}">
@@ -414,7 +374,6 @@
           </div>
         `;
       }).join("");
-
 
       banner.classList.remove("banner-safe", "banner-warning", "banner-danger");
       if (!latestItem) {
@@ -431,20 +390,24 @@
       }
     }
 
-
     function renderCards(latestItem) {
       const t = formatParamValue("temperature", latestItem?.temperature);
       const p = formatParamValue("ph", latestItem?.ph);
       const u = formatParamValue("turbidity", latestItem?.turbidity);
       const s = formatParamValue("tds", latestItem?.tds);
 
+      const { time, date } = splitTimestamp(latestItem?.timestamp);
+      document.getElementById("display-date").textContent = date;
+      document.getElementById("time-temp").textContent = time;
+      document.getElementById("time-ph").textContent = time;
+      document.getElementById("time-turbidity").textContent = time;
+      document.getElementById("time-tds").textContent = time;
 
       document.getElementById("val-temp").textContent = t !== null ? `${t} °C` : "-- °C";
       document.getElementById("val-ph").textContent = p !== null ? `${p}` : "--";
       document.getElementById("val-turbidity").textContent = u !== null ? `${u} NTU` : "-- NTU";
       document.getElementById("val-tds").textContent = s !== null ? `${s} ppm` : "-- ppm";
     }
-
 
     function rowStatusBadge(item) {
       const levels = [
@@ -458,14 +421,12 @@
       return `<span class="badge-safe">An toàn</span>`;
     }
 
-
     function renderHistoryTable(rows) {
       const tbody = document.getElementById("history-tbody");
       if (!rows || rows.length === 0) {
         tbody.innerHTML = `<tr><td colspan="6" class="empty-state">Không có bản ghi nào cho lựa chọn này.</td></tr>`;
         return;
       }
-
 
       tbody.innerHTML = rows.map((r) => {
         const t = formatParamValue("temperature", r.temperature) ?? "--";
@@ -485,14 +446,14 @@
       }).join("");
     }
 
-
     function setDateBounds() {
       const input = document.getElementById("filter-date");
       const today = new Date();
       const fmt = (d) => d.toISOString().split("T")[0];
       input.max = fmt(today);
+      const minDate = new Date(today.getTime() - 7 * 24 * 3600 * 1000);
+      input.min = fmt(minDate);
     }
-
 
     function scheduleAlertPoll(enabled) {
       if (pollTimerId !== null) {
@@ -508,18 +469,15 @@
       }
     }
 
-
     async function loadSensorData(dateStr = "", options = {}) {
       const { silent = false } = options;
       activeDateFilter = dateStr;
       const banner = document.getElementById("status-banner");
 
-
       if (!silent) {
         banner.classList.remove("banner-safe", "banner-warning", "banner-danger");
         banner.textContent = "⏳ Đang tải dữ liệu cảm biến...";
       }
-
 
       try {
         const url = dateStr ? `${API_URL}?date=${encodeURIComponent(dateStr)}` : API_URL;
@@ -531,7 +489,6 @@
         const data = await res.json();
         const rows = Array.isArray(data) ? data : [];
         const latest = rows.length > 0 ? rows[0] : null;
-
 
         renderTopFourParams(latest);
         renderCards(latest);
@@ -548,24 +505,20 @@
       }
     }
 
-
     document.getElementById("btn-search").addEventListener("click", () => {
       loadSensorData(document.getElementById("filter-date").value);
     });
-
 
     document.getElementById("btn-all-7d").addEventListener("click", () => {
       document.getElementById("filter-date").value = "";
       loadSensorData("");
     });
 
-
     document.addEventListener("visibilitychange", () => {
       if (!document.hidden) {
         loadSensorData(activeDateFilter, { silent: true });
       }
     });
-
 
     setDateBounds();
     loadSensorData("");
