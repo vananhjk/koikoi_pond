@@ -1,4 +1,5 @@
 from datetime import datetime, time, timedelta
+import csv
 import json
 import math
 import os
@@ -6,7 +7,7 @@ import threading
 import requests
 from django.shortcuts import render
 from django.contrib.auth.decorators import login_required
-from django.http import JsonResponse
+from django.http import HttpResponse, JsonResponse
 from django.views.decorators.csrf import csrf_exempt
 from django.utils import timezone
 from .models import SensorData, UserDevice
@@ -14,6 +15,7 @@ from .models import SensorData, UserDevice
 DEFAULT_DEVICE_ID = 'KOI_POND_01'
 MAX_HISTORY_ROWS = 200
 TELEGRAM_ALERT_COOLDOWN_SEC = int(os.environ.get('TELEGRAM_ALERT_COOLDOWN_SEC', '120'))
+LAB_DISABLE_TELEGRAM = os.environ.get('LAB_DISABLE_TELEGRAM', '0') == '1'
 
 _telegram_lock = threading.Lock()
 _last_telegram_alert_ts = {}
@@ -100,6 +102,9 @@ def _should_send_telegram(device_id, cooldown_sec=TELEGRAM_ALERT_COOLDOWN_SEC):
 
 
 def send_telegram_alert(device_id, temp, ph, tds, turb, severity, statuses):
+    if LAB_DISABLE_TELEGRAM:
+        return False
+
     bot_token = os.environ.get('TELEGRAM_BOT_TOKEN', '').strip()
     chat_id = os.environ.get('TELEGRAM_CHAT_ID', '').strip()
     if not bot_token or not chat_id:
@@ -182,7 +187,6 @@ def api_upload_data(request):
         if severity in ('warning', 'danger'):
             telegram_sent = send_telegram_alert(device_id, temp, ph, tds, turb, severity, statuses)
         else:
-            # Khi nước ổn định trở lại, reset mốc cooldown để lần vượt ngưỡng kế tiếp báo ngay
             with _telegram_lock:
                 _last_telegram_alert_ts.pop(device_id, None)
 
@@ -251,10 +255,74 @@ def get_sensor_data_api(request):
     return JsonResponse(data_list, safe=False)
 
 
+@login_required(login_url='/accounts/login/')
+def api_recent_sensors(request):
+    requested_device = (request.GET.get('device_id') or '').strip()
+    device_id = requested_device or _resolve_user_device_id(request.user)
+
+    try:
+        limit = int(request.GET.get('limit', '200'))
+    except ValueError:
+        limit = 200
+    limit = max(1, min(limit, 500))
+
+    tz = timezone.get_current_timezone()
+    qs = SensorData.objects.filter(device_id=device_id).order_by('-id')[:limit]
+    rows = list(reversed(list(qs)))
+
+    samples = [
+        {
+            'id': r.id,
+            'device_id': r.device_id,
+            'temperature': r.temperature,
+            'ph': r.ph,
+            'tds': r.tds,
+            'turbidity': r.turbidity,
+            'timestamp': timezone.localtime(r.timestamp, tz).isoformat() if r.timestamp else None,
+        }
+        for r in rows
+    ]
+    return JsonResponse({'device_id': device_id, 'count': len(samples), 'samples': samples})
+
+
+@login_required(login_url='/accounts/login/')
+def export_sensors_csv(request):
+    requested_device = (request.GET.get('device_id') or '').strip()
+    device_id = requested_device or _resolve_user_device_id(request.user)
+
+    try:
+        limit = int(request.GET.get('limit', '150'))
+    except ValueError:
+        limit = 150
+    limit = max(1, min(limit, 1000))
+
+    tz = timezone.get_current_timezone()
+    qs = SensorData.objects.filter(device_id=device_id).order_by('-id')[:limit]
+    rows = list(reversed(list(qs)))
+
+    response = HttpResponse(content_type='text/csv; charset=utf-8')
+    response['Content-Disposition'] = f'attachment; filename="{device_id}_samples_{len(rows)}.csv"'
+    response.write('\ufeff')
+
+    writer = csv.writer(response)
+    writer.writerow(['index', 'id', 'timestamp', 'device_id', 'water_type', 'temperature', 'ph', 'tds', 'turbidity'])
+
+    for idx, r in enumerate(rows, start=1):
+        if idx <= 50:
+            wtype = 'Water_1'
+        elif idx <= 100:
+            wtype = 'Water_2'
+        else:
+            wtype = 'Water_3'
+        ts = timezone.localtime(r.timestamp, tz).strftime('%Y-%m-%d %H:%M:%S') if r.timestamp else ''
+        writer.writerow([idx, r.id, ts, r.device_id, wtype, r.temperature, r.ph, r.tds, r.turbidity])
+
+    return response
+
+
 def custom_404_view(request, exception):
     return render(request, 'sensors/404.html', status=404)
 
 
 def custom_500_view(request):
     return render(request, 'sensors/500.html', status=500)
-

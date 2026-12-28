@@ -3,511 +3,186 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>KoiPond SaaS Cloud — Dashboard</title>
+  <title>Koi Pond IoT - Live & 50-Sample Average</title>
   <style>
-    :root {
-      --bg: #f3f4f6;
-      --card: #ffffff;
-      --text: #111827;
-      --muted: #6b7280;
-      --border: #e5e7eb;
-      --primary: #111827;
-      --danger: #dc2626;
-      --warning: #eab308;
-      --safe: #16a34a;
-      --info: #2563eb;
-    }
-
-    * { box-sizing: border-box; }
-
-    body {
-      margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-    }
-
-    .topbar {
-      background: #0f172a;
-      color: #ffffff;
-      padding: 12px 24px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      border-bottom: 3px solid #dc2626;
-      flex-wrap: wrap;
-      gap: 12px;
-    }
-
-    .brand-title { font-size: 1.15rem; font-weight: 800; letter-spacing: 0.4px; }
-    .brand-title span { color: #f43f5e; }
-    .brand-sub { font-size: 0.8rem; color: #cbd5e1; }
-
-    .user-actions { display: flex; align-items: center; gap: 10px; }
-    .user-badge {
-      background: #1e293b;
-      color: #f8fafc;
-      padding: 7px 14px;
-      border-radius: 999px;
-      font-size: 0.88rem;
-      font-weight: 600;
-      border: 1px solid #334155;
-    }
-
-    .btn-logout {
-      background: #dc2626;
-      color: #ffffff;
-      border: none;
-      padding: 8px 14px;
-      border-radius: 8px;
-      font-weight: 600;
-      font-size: 0.88rem;
-      cursor: pointer;
-    }
-    .btn-logout:hover { background: #b91c1c; }
-
-    .container { max-width: 1120px; margin: 20px auto 40px; padding: 0 16px; }
-    .panel {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 18px 20px;
-      margin-bottom: 16px;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
-    }
-
-    #status-banner {
-      padding: 12px 16px;
-      border-radius: 10px;
-      background: #f8fafc;
-      border: 1px solid #e2e8f0;
-      font-weight: 600;
-      font-size: 0.95rem;
-    }
-    #status-banner.banner-safe { background: #ecfdf5; border-color: #86efac; color: #14532d; }
-    #status-banner.banner-warning { background: #fefce8; border-color: #fde047; color: #713f12; }
-    #status-banner.banner-danger { background: #fef2f2; border-color: #fca5a5; color: #7f1d1d; }
-
-    .param-status-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 12px;
-      margin-top: 12px;
-    }
-
-    .param-pill {
-      border-radius: 10px;
-      padding: 12px 14px;
-      border: 1px solid #e5e7eb;
-      border-left: 5px solid #9ca3af;
-      background: #f9fafb;
-    }
-    .param-pill.normal { background: #ecfdf5; border-color: #bbf7d0; border-left-color: var(--safe); color: #14532d; }
-    .param-pill.warning { background: #fefce8; border-color: #fef08a; border-left-color: var(--warning); color: #713f12; }
-    .param-pill.danger { background: #fef2f2; border-color: #fecaca; border-left-color: var(--danger); color: #7f1d1d; }
-
-    .param-pill-title { font-weight: 700; font-size: 0.96rem; }
-    .param-pill-badge { font-size: 0.84rem; font-weight: 700; margin-top: 4px; }
-    .param-pill-note { font-size: 0.8rem; margin-top: 3px; opacity: 0.92; }
-
-    .filter-row { display: flex; align-items: center; justify-content: flex-end; gap: 10px; flex-wrap: wrap; }
-    .filter-label { font-size: 0.82rem; font-weight: 800; color: #374151; letter-spacing: 0.4px; }
-    .date-input { padding: 8px 12px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 0.9rem; color: var(--text); background: #fff; }
-    .btn-dark { background: #111827; color: #ffffff; border: none; padding: 9px 16px; border-radius: 8px; font-weight: 700; font-size: 0.88rem; cursor: pointer; }
-    .btn-dark:hover { background: #1f2937; }
-    .btn-secondary { background: #e5e7eb; color: #111827; border: none; padding: 9px 14px; border-radius: 8px; font-weight: 700; font-size: 0.88rem; cursor: pointer; }
-    .btn-secondary:hover { background: #d1d5db; }
-
-    .metrics-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin-bottom: 16px; }
-    @media (max-width: 720px) { .metrics-grid { grid-template-columns: 1fr; } }
-
-    .metric-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 18px 22px;
-      border-top: 4px solid #6b7280;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
-    }
-    .metric-card.temp { border-top-color: var(--danger); }
-    .metric-card.ph { border-top-color: #0f172a; }
-    .metric-card.turbidity { border-top-color: var(--warning); }
-    .metric-card.tds { border-top-color: var(--info); }
-
-    .metric-label { font-size: 0.78rem; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
-    .metric-value { font-size: 2rem; font-weight: 800; margin-top: 10px; color: var(--text); }
-
-    .log-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
-    .log-title { font-size: 1.05rem; font-weight: 800; margin: 0; }
-    .log-sub { font-size: 0.85rem; color: var(--muted); margin-top: 4px; }
-
-    .table-wrap { width: 100%; overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
-    th, td { padding: 11px 12px; text-align: left; border-bottom: 1px solid var(--border); white-space: nowrap; }
-    th { background: #f8fafc; color: #374151; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.4px; }
-    .empty-state { text-align: center; padding: 24px 12px; color: var(--muted); font-size: 0.92rem; }
-
-    .badge-safe { color: #166534; background: #dcfce7; padding: 3px 8px; border-radius: 999px; font-weight: 700; font-size: 0.8rem; }
-    .badge-warn { color: #854d0e; background: #fef9c3; padding: 3px 8px; border-radius: 999px; font-weight: 700; font-size: 0.8rem; }
-    .badge-danger { color: #991b1b; background: #fee2e2; padding: 3px 8px; border-radius: 999px; font-weight: 700; font-size: 0.8rem; }
-
-    .metric-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    .metric-time {
-      font-size: 0.78rem;
-      font-weight: 700;
-      color: var(--muted);
-      background: #f3f4f6;
-      border: 1px solid var(--border);
-      padding: 2px 8px;
-      border-radius: 999px;
-      white-space: nowrap;
-    }
-
-    .date-display-value {
-      font-size: 0.95rem;
-      font-weight: 800;
-      color: var(--text);
-    }
+    body { font-family: Arial, sans-serif; margin: 20px; background: #f5f7fa; color: #1f2937; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 16px; }
+    input, button { padding: 8px 12px; border-radius: 6px; border: 1px solid #cbd5e1; font-size: 14px; }
+    button { background: #0f766e; color: #fff; border: none; cursor: pointer; }
+    button.secondary { background: #334155; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; margin-bottom: 16px; }
+    .card { background: #fff; border-radius: 10px; padding: 16px; box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+    .card h2 { margin: 0 0 10px; font-size: 18px; }
+    .metrics { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px; }
+    .label { font-size: 12px; color: #64748b; }
+    .val { font-size: 20px; font-weight: 700; margin-top: 4px; }
+    table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 8px; overflow: hidden; }
+    th, td { border: 1px solid #e2e8f0; padding: 8px; text-align: left; font-size: 13px; }
+    th { background: #f1f5f9; }
+    .meta { font-size: 13px; color: #475569; margin-top: 8px; }
   </style>
 </head>
 <body>
-  <header class="topbar">
-    <div class="brand">
-      <div>
-        <div class="brand-title">KOIPOND <span>SAAS CLOUD</span></div>
-        <div class="brand-sub">Good Koi, Good Choice</div>
+  <div class="toolbar">
+    <label for="deviceIdInput">Device ID:</label>
+    <input id="deviceIdInput" value="KOI_POND_01" />
+    <button id="applyBtn" type="button">Áp dụng</button>
+    <button id="resetAvgBtn" type="button" class="secondary">Reset khung 50 mẫu (từ mốc hiện tại)</button>
+    <a id="exportCsvLink" href="/api/sensors/export.csv/?device_id=KOI_POND_01&limit=150">
+      <button type="button">Tải CSV (150 mẫu cho Excel)</button>
+    </a>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <h2>Giá trị tức thời (mỗi 2s)</h2>
+      <div class="metrics">
+        <div class="box"><div class="label">Temp (°C)</div><div class="val" id="liveTemp">--</div></div>
+        <div class="box"><div class="label">pH</div><div class="val" id="livePh">--</div></div>
+        <div class="box"><div class="label">TDS (ppm)</div><div class="val" id="liveTds">--</div></div>
+        <div class="box"><div class="label">Turbidity (NTU)</div><div class="val" id="liveTurb">--</div></div>
       </div>
+      <div class="meta" id="liveMeta">Đang chờ dữ liệu...</div>
     </div>
 
-    <div class="user-actions">
-      <div class="user-badge">Tài khoản: <strong>{{ request.user.username }}</strong></div>
-      <form method="post" action="{% url 'logout' %}" style="margin: 0;">
-        {% csrf_token %}
-        <button type="submit" class="btn-logout">Đăng xuất</button>
-      </form>
+    <div class="card">
+      <h2>Trung bình mỗi 50 mẫu</h2>
+      <div class="metrics">
+        <div class="box"><div class="label">Avg Temp (°C)</div><div class="val" id="avgTemp">--</div></div>
+        <div class="box"><div class="label">Avg pH</div><div class="val" id="avgPh">--</div></div>
+        <div class="box"><div class="label">Avg TDS (ppm)</div><div class="val" id="avgTds">--</div></div>
+        <div class="box"><div class="label">Avg Turbidity (NTU)</div><div class="val" id="avgTurb">--</div></div>
+      </div>
+      <div class="meta" id="avgMeta">Tiến độ: 0 / 50 mẫu</div>
     </div>
-  </header>
+  </div>
 
-  <main class="container">
-    <section class="panel" id="top-four-params-box">
-      <div id="status-banner">⏳ Đang tải dữ liệu cảm biến...</div>
-      <div class="param-status-grid" id="water-status-list"></div>
-    </section>
-
-    <section class="panel">
-      <div class="filter-row" style="justify-content: flex-start;">
-        <span class="filter-label">NGÀY:</span>
-        <span id="display-date" class="date-display-value">--/--/----</span>
-      </div>
-    </section>
-
-    <section class="metrics-grid">
-      <div class="metric-card temp">
-        <div class="metric-header">
-          <div class="metric-label">NHIỆT ĐỘ NƯỚC</div>
-          <span class="metric-time" id="time-temp">--:--</span>
-        </div>
-        <div class="metric-value" id="val-temp">-- °C</div>
-      </div>
-
-      <div class="metric-card ph">
-        <div class="metric-header">
-          <div class="metric-label">ĐỘ PH</div>
-          <span class="metric-time" id="time-ph">--:--</span>
-        </div>
-        <div class="metric-value" id="val-ph">--</div>
-      </div>
-
-      <div class="metric-card turbidity">
-        <div class="metric-header">
-          <div class="metric-label">ĐỘ ĐỤC (TURBIDITY)</div>
-          <span class="metric-time" id="time-turbidity">--:--</span>
-        </div>
-        <div class="metric-value" id="val-turbidity">-- NTU</div>
-      </div>
-
-      <div class="metric-card tds">
-        <div class="metric-header">
-          <div class="metric-label">TỔNG CHẤT RẮN (TDS)</div>
-          <span class="metric-time" id="time-tds">--:--</span>
-        </div>
-        <div class="metric-value" id="val-tds">-- ppm</div>
-      </div>
-    </section>
-
-    <section class="panel">
-      <div class="log-header">
-        <div>
-          <h2 class="log-title">📋 Nhật ký dữ liệu (6:00, 12:00, 21:00 &amp; Cảnh báo vượt ngưỡng)</h2>
-          <div class="log-sub">Hiển thị liên tục trên LCD • Gửi server vào 3 mốc cố định khi ổn định hoặc ngay khi vượt ngưỡng</div>
-        </div>
-      </div>
-
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>THỜI GIAN</th>
-              <th>NHIỆT ĐỘ</th>
-              <th>ĐỘ PH</th>
-              <th>ĐỘ ĐỤC</th>
-              <th>TDS</th>
-              <th>TRẠNG THÁI</th>
-            </tr>
-          </thead>
-          <tbody id="history-tbody">
-            <tr>
-              <td colspan="6" class="empty-state">Đang tải dữ liệu...</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </section>
-  </main>
+  <div class="card">
+    <h2>Lịch sử các lô 50 mẫu đã chốt</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Batch</th>
+          <th>Số mẫu</th>
+          <th>Avg Temp</th>
+          <th>Avg pH</th>
+          <th>Avg TDS</th>
+          <th>Avg NTU</th>
+        </tr>
+      </thead>
+      <tbody id="batchTableBody">
+        <tr><td colspan="6">Chưa đủ 50 mẫu</td></tr>
+      </tbody>
+    </table>
+  </div>
 
   <script>
-    const API_URL = "/api/sensors/data/";
-    const ALERT_POLL_INTERVAL_MS = 30000;
-    let activeDateFilter = "";
-    let pollTimerId = null;
+    const BATCH_SIZE = 50;
+    let deviceId = "KOI_POND_01";
+    let anchorId = 0; // Dùng để tách từng loại nước (50 mẫu/loại) nếu bấm Reset
 
-    function formatDecimals(val, decimals) {
-      const num = Number(val);
-      if (val === null || val === undefined || val === "" || Number.isNaN(num)) {
-        return null;
-      }
-      return num.toFixed(decimals);
+    function mean(arr, key) {
+      const sum = arr.reduce((acc, x) => acc + Number(x[key] || 0), 0);
+      return sum / arr.length;
     }
 
-    function formatParamValue(paramKey, val) {
-      const decimals = paramKey === "temperature" ? 2 : 1;
-      return formatDecimals(val, decimals);
+    function updateExportLink() {
+      const link = document.getElementById("exportCsvLink");
+      link.href = `/api/sensors/export.csv/?device_id=${encodeURIComponent(deviceId)}&limit=150`;
     }
 
-    function getStatusMeta(paramKey, val) {
-      const num = Number(val);
-      if (val === null || val === undefined || val === "" || Number.isNaN(num)) {
-        return { level: "", badge: "Chưa có dữ liệu", note: "Đang chờ bản ghi từ thiết bị" };
-      }
+    function renderSamples(samples) {
+      const filtered = samples.filter(s => Number(s.id) > anchorId);
+      const liveMeta = document.getElementById("liveMeta");
+      const avgMeta = document.getElementById("avgMeta");
 
-      if (paramKey === "temperature") {
-        if (num < 15) return { level: "danger", badge: "Đỏ • Vượt ngưỡng", note: "Cảnh báo: Nước quá lạnh (< 15.00°C)" };
-        if (num > 30) return { level: "danger", badge: "Đỏ • Vượt ngưỡng", note: "Cảnh báo: Nước quá nóng (> 30.00°C)" };
-        if ((num >= 15 && num < 20) || (num > 28 && num <= 30)) {
-          return { level: "warning", badge: "Vàng • Đáng báo động", note: "Cận biên nhiệt độ (15.00–20.00°C hoặc 28.00–30.00°C)" };
-        }
-        return { level: "normal", badge: "Xanh lá • An toàn", note: "Vùng an toàn (20.00–28.00°C)" };
-      }
-
-      if (paramKey === "ph") {
-        if (num < 6) return { level: "danger", badge: "Đỏ • Vượt ngưỡng", note: "Cảnh báo: Nước bị axit (< 6.0)" };
-        if (num > 8) return { level: "danger", badge: "Đỏ • Vượt ngưỡng", note: "Cảnh báo: Nước bị kiềm (> 8.0)" };
-        if ((num >= 6 && num < 6.5) || (num > 7.5 && num <= 8)) {
-          return { level: "warning", badge: "Vàng • Đáng báo động", note: "Cận biên độ pH (6.0–6.5 hoặc 7.5–8.0)" };
-        }
-        return { level: "normal", badge: "Xanh lá • An toàn", note: "Vùng an toàn (6.5–7.5)" };
-      }
-
-      if (paramKey === "turbidity") {
-        if (num > 50) return { level: "danger", badge: "Đỏ • Vượt ngưỡng", note: "Cảnh báo chất lượng nước (> 50.0 NTU)" };
-        if (num >= 25 && num <= 50) return { level: "warning", badge: "Vàng • Đáng báo động", note: "Cảnh báo chất lượng nước (25.0–50.0 NTU)" };
-        return { level: "normal", badge: "Xanh lá • An toàn", note: "Vùng an toàn (< 25.0 NTU)" };
-      }
-
-      if (num > 500) return { level: "danger", badge: "Đỏ • Vượt ngưỡng", note: "Cảnh báo chất lượng nước và độ dẫn điện (> 500.0 ppm)" };
-      if (num < 100 || (num > 400 && num <= 500)) {
-        return { level: "warning", badge: "Vàng • Đáng báo động", note: "Cảnh báo chất lượng nước và độ dẫn điện (< 100.0 hoặc 400.0–500.0 ppm)" };
-      }
-      return { level: "normal", badge: "Xanh lá • An toàn", note: "Vùng an toàn (100.0–400.0 ppm)" };
-    }
-
-    function isItemOutOfRange(item) {
-      if (!item) return false;
-      const levels = [
-        getStatusMeta("temperature", item.temperature).level,
-        getStatusMeta("ph", item.ph).level,
-        getStatusMeta("turbidity", item.turbidity).level,
-        getStatusMeta("tds", item.tds).level
-      ];
-      return levels.includes("danger") || levels.includes("warning");
-    }
-
-    function renderTopFourParams(latestItem) {
-      const container = document.getElementById("water-status-list");
-      const banner = document.getElementById("status-banner");
-      if (!container || !banner) return;
-
-      const specs = [
-        { key: "temperature", label: "Nhiệt độ", unit: " °C", raw: latestItem?.temperature },
-        { key: "ph", label: "Độ pH", unit: "", raw: latestItem?.ph },
-        { key: "turbidity", label: "Độ đục", unit: " NTU", raw: latestItem?.turbidity },
-        { key: "tds", label: "TDS", unit: " ppm", raw: latestItem?.tds }
-      ];
-
-      let hasDanger = false;
-      let hasWarning = false;
-
-      container.innerHTML = specs.map((sp) => {
-        const meta = getStatusMeta(sp.key, sp.raw);
-        if (meta.level === "danger") hasDanger = true;
-        if (meta.level === "warning") hasWarning = true;
-
-        const fmtVal = formatParamValue(sp.key, sp.raw);
-        const displayVal = fmtVal === null ? `--${sp.unit}` : `${fmtVal}${sp.unit}`;
-
-        return `
-          <div class="param-pill ${meta.level}">
-            <div class="param-pill-title">${sp.label}: ${displayVal}</div>
-            <div class="param-pill-badge">${meta.badge}</div>
-            <div class="param-pill-note">${meta.note}</div>
-          </div>
-        `;
-      }).join("");
-
-      banner.classList.remove("banner-safe", "banner-warning", "banner-danger");
-      if (!latestItem) {
-        banner.textContent = "Chưa có dữ liệu cảm biến.";
-      } else if (hasDanger) {
-        banner.classList.add("banner-danger");
-        banner.textContent = `🚨 ${latestItem.message || "Có thông số vượt ngưỡng nguy hiểm!"} (Cập nhật: ${latestItem.timestamp})`;
-      } else if (hasWarning) {
-        banner.classList.add("banner-warning");
-        banner.textContent = `⚠️ Có thông số đang ở mức đáng báo động / cận biên (Cập nhật: ${latestItem.timestamp})`;
-      } else {
-        banner.classList.add("banner-safe");
-        banner.textContent = `✅ Môi trường nước hồ Koi đang ở vùng an toàn (Cập nhật: ${latestItem.timestamp})`;
-      }
-    }
-
-    function renderCards(latestItem) {
-      const t = formatParamValue("temperature", latestItem?.temperature);
-      const p = formatParamValue("ph", latestItem?.ph);
-      const u = formatParamValue("turbidity", latestItem?.turbidity);
-      const s = formatParamValue("tds", latestItem?.tds);
-
-      document.getElementById("val-temp").textContent = t !== null ? `${t} °C` : "-- °C";
-      document.getElementById("val-ph").textContent = p !== null ? `${p}` : "--";
-      document.getElementById("val-turbidity").textContent = u !== null ? `${u} NTU` : "-- NTU";
-      document.getElementById("val-tds").textContent = s !== null ? `${s} ppm` : "-- ppm";
-    }
-
-    function rowStatusBadge(item) {
-      const levels = [
-        getStatusMeta("temperature", item.temperature).level,
-        getStatusMeta("ph", item.ph).level,
-        getStatusMeta("turbidity", item.turbidity).level,
-        getStatusMeta("tds", item.tds).level
-      ];
-      if (levels.includes("danger")) return `<span class="badge-danger">${item.message || "Vượt ngưỡng"}</span>`;
-      if (levels.includes("warning")) return `<span class="badge-warn">Đáng báo động</span>`;
-      return `<span class="badge-safe">An toàn</span>`;
-    }
-
-    function renderHistoryTable(rows) {
-      const tbody = document.getElementById("history-tbody");
-      if (!rows || rows.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="6" class="empty-state">Không có bản ghi nào cho lựa chọn này.</td></tr>`;
+      if (!filtered.length) {
+        liveMeta.textContent = `Chưa có mẫu mới cho ${deviceId} (anchorId=${anchorId})`;
+        avgMeta.textContent = `Tiến độ: 0 / ${BATCH_SIZE} mẫu`;
         return;
       }
 
-      tbody.innerHTML = rows.map((r) => {
-        const t = formatParamValue("temperature", r.temperature) ?? "--";
-        const p = formatParamValue("ph", r.ph) ?? "--";
-        const u = formatParamValue("turbidity", r.turbidity) ?? "--";
-        const s = formatParamValue("tds", r.tds) ?? "--";
-        return `
-          <tr>
-            <td>${r.timestamp}</td>
-            <td>${t} °C</td>
-            <td>${p}</td>
-            <td>${u} NTU</td>
-            <td>${s} ppm</td>
-            <td>${rowStatusBadge(r)}</td>
-          </tr>
-        `;
-      }).join("");
-    }
+      const latest = filtered[filtered.length - 1];
+      document.getElementById("liveTemp").textContent = Number(latest.temperature).toFixed(2);
+      document.getElementById("livePh").textContent = Number(latest.ph).toFixed(1);
+      document.getElementById("liveTds").textContent = Number(latest.tds).toFixed(1);
+      document.getElementById("liveTurb").textContent = Number(latest.turbidity).toFixed(1);
+      liveMeta.textContent = `ID #${latest.id} | ${latest.timestamp || ""}`;
 
-    function setDateBounds() {
-      const input = document.getElementById("filter-date");
-      const today = new Date();
-      const fmt = (d) => d.toISOString().split("T")[0];
-      input.max = fmt(today);
-    }
-
-    function scheduleAlertPoll(enabled) {
-      if (pollTimerId !== null) {
-        clearInterval(pollTimerId);
-        pollTimerId = null;
-      }
-      if (enabled) {
-        pollTimerId = setInterval(() => {
-          if (!document.hidden) {
-            loadSensorData(activeDateFilter, { silent: true });
-          }
-        }, ALERT_POLL_INTERVAL_MS);
-      }
-    }
-
-    async function loadSensorData(dateStr = "", options = {}) {
-      const { silent = false } = options;
-      activeDateFilter = dateStr;
-      const banner = document.getElementById("status-banner");
-
-      if (!silent) {
-        banner.classList.remove("banner-safe", "banner-warning", "banner-danger");
-        banner.textContent = "⏳ Đang tải dữ liệu cảm biến...";
-      }
-
-      try {
-        const url = dateStr ? `${API_URL}?date=${encodeURIComponent(dateStr)}` : API_URL;
-        const res = await fetch(url, {
-          cache: "no-store",
-          headers: { "X-Requested-With": "XMLHttpRequest" }
+      const completedBatches = [];
+      for (let i = 0; i + BATCH_SIZE <= filtered.length; i += BATCH_SIZE) {
+        const chunk = filtered.slice(i, i + BATCH_SIZE);
+        completedBatches.push({
+          batch: completedBatches.length + 1,
+          count: chunk.length,
+          temp: mean(chunk, "temperature"),
+          ph: mean(chunk, "ph"),
+          tds: mean(chunk, "tds"),
+          turb: mean(chunk, "turbidity"),
         });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const data = await res.json();
-        const rows = Array.isArray(data) ? data : [];
-        const latest = rows.length > 0 ? rows[0] : null;
+      }
 
-        renderTopFourParams(latest);
-        renderCards(latest);
-        renderHistoryTable(rows);
-        scheduleAlertPoll(isItemOutOfRange(latest));
-      } catch (err) {
-        if (!silent) {
-          renderTopFourParams(null);
-          renderCards(null);
-          renderHistoryTable([]);
-          banner.classList.add("banner-danger");
-          banner.textContent = `❌ Không thể tải dữ liệu từ API (${err.message}).`;
-        }
+      const remainder = filtered.length % BATCH_SIZE;
+      avgMeta.textContent = `Tổng mẫu từ mốc: ${filtered.length} | Đã chốt ${completedBatches.length} lô 50 mẫu | Đang gom: ${remainder} / ${BATCH_SIZE}`;
+
+      if (completedBatches.length > 0) {
+        const lastBatch = completedBatches[completedBatches.length - 1];
+        document.getElementById("avgTemp").textContent = lastBatch.temp.toFixed(2);
+        document.getElementById("avgPh").textContent = lastBatch.ph.toFixed(1);
+        document.getElementById("avgTds").textContent = lastBatch.tds.toFixed(1);
+        document.getElementById("avgTurb").textContent = lastBatch.turb.toFixed(1);
+
+        const tbody = document.getElementById("batchTableBody");
+        tbody.innerHTML = completedBatches.map(b => `
+          <tr>
+            <td>Batch ${b.batch}</td>
+            <td>${b.count}</td>
+            <td>${b.temp.toFixed(2)}</td>
+            <td>${b.ph.toFixed(1)}</td>
+            <td>${b.tds.toFixed(1)}</td>
+            <td>${b.turb.toFixed(1)}</td>
+          </tr>
+        `).join("");
       }
     }
 
-    document.getElementById("btn-search").addEventListener("click", () => {
-      loadSensorData(document.getElementById("filter-date").value);
-    });
-
-    document.getElementById("btn-all-7d").addEventListener("click", () => {
-      document.getElementById("filter-date").value = "";
-      loadSensorData("");
-    });
-
-    document.addEventListener("visibilitychange", () => {
-      if (!document.hidden) {
-        loadSensorData(activeDateFilter, { silent: true });
+    async function pollRecent() {
+      try {
+        const res = await fetch(`/api/sensors/recent/?device_id=${encodeURIComponent(deviceId)}&limit=300`, { cache: "no-store" });
+        if (!res.ok) return;
+        const json = await res.json();
+        renderSamples(json.samples || []);
+      } catch (e) {
+        console.error("Poll error:", e);
       }
+    }
+
+    document.getElementById("applyBtn").addEventListener("click", () => {
+      deviceId = document.getElementById("deviceIdInput").value.trim() || "KOI_POND_01";
+      anchorId = 0;
+      updateExportLink();
+      pollRecent();
     });
 
-    setDateBounds();
-    loadSensorData("");
+    document.getElementById("resetAvgBtn").addEventListener("click", async () => {
+      const res = await fetch(`/api/sensors/recent/?device_id=${encodeURIComponent(deviceId)}&limit=1`, { cache: "no-store" });
+      if (res.ok) {
+        const json = await res.json();
+        const samples = json.samples || [];
+        if (samples.length) anchorId = Number(samples[samples.length - 1].id);
+      }
+      document.getElementById("avgTemp").textContent = "--";
+      document.getElementById("avgPh").textContent = "--";
+      document.getElementById("avgTds").textContent = "--";
+      document.getElementById("avgTurb").textContent = "--";
+      document.getElementById("batchTableBody").innerHTML = '<tr><td colspan="6">Đã đặt mốc mới, đang gom 50 mẫu...</td></tr>';
+      pollRecent();
+    });
+
+    updateExportLink();
+    pollRecent();
+    setInterval(pollRecent, 2000);
   </script>
 </body>
 </html>
