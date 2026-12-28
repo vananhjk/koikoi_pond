@@ -18,7 +18,7 @@
       --info: #2563eb;
     }
 
-- { box-sizing: border-box; }
+    * { box-sizing: border-box; }
 
     body {
       margin: 0;
@@ -140,7 +140,6 @@
     .log-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
     .log-title { font-size: 1.05rem; font-weight: 800; margin: 0; }
     .log-sub { font-size: 0.85rem; color: var(--muted); margin-top: 4px; }
-    .retention-pill { background: #dcfce7; color: #166534; font-size: 0.82rem; font-weight: 700; padding: 6px 12px; border-radius: 999px; white-space: nowrap; }
 
     .table-wrap { width: 100%; overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
@@ -173,16 +172,16 @@
 
   <main class="container">
     <section class="panel" id="top-four-params-box">
-      <div id="status-banner">⏳ Đang tải dữ liệu cảm biến (7 ngày gần nhất)...</div>
+      <div id="status-banner">⏳ Đang tải dữ liệu cảm biến...</div>
       <div class="param-status-grid" id="water-status-list"></div>
     </section>
 
     <section class="panel">
       <div class="filter-row">
-        <span class="filter-label">NGÀY (7 NGÀY):</span>
+        <span class="filter-label">NGÀY:</span>
         <input type="date" id="filter-date" class="date-input" />
         <button type="button" id="btn-search" class="btn-dark">Tra cứu</button>
-        <button type="button" id="btn-all-7d" class="btn-secondary">7 ngày qua</button>
+        <button type="button" id="btn-all-7d" class="btn-secondary">Tất cả</button>
       </div>
     </section>
 
@@ -214,7 +213,6 @@
           <h2 class="log-title">📋 Nhật ký dữ liệu (6:00, 12:00, 21:00 &amp; Cảnh báo vượt ngưỡng)</h2>
           <div class="log-sub">Hiển thị liên tục trên LCD • Gửi server vào 3 mốc cố định khi ổn định hoặc ngay khi vượt ngưỡng</div>
         </div>
-        <div class="retention-pill">Lưu trữ &amp; truy cập: 7 ngày đổ lại</div>
       </div>
 
       <div class="table-wrap">
@@ -241,13 +239,21 @@
 
   <script>
     const API_URL = "/api/sensors/data/";
+    const ALERT_POLL_INTERVAL_MS = 30000;
+    let activeDateFilter = "";
+    let pollTimerId = null;
 
-    function formatTwoDecimals(val) {
+    function formatDecimals(val, decimals) {
       const num = Number(val);
       if (val === null || val === undefined || val === "" || Number.isNaN(num)) {
         return null;
       }
-      return num.toFixed(2);
+      return num.toFixed(decimals);
+    }
+
+    function formatParamValue(paramKey, val) {
+      const decimals = paramKey === "temperature" ? 2 : 1;
+      return formatDecimals(val, decimals);
     }
 
     function getStatusMeta(paramKey, val) {
@@ -266,25 +272,36 @@
       }
 
       if (paramKey === "ph") {
-        if (num < 6) return { level: "danger", badge: "Đỏ • Vượt ngưỡng", note: "Cảnh báo: Nước bị axit (< 6.00)" };
-        if (num > 8) return { level: "danger", badge: "Đỏ • Vượt ngưỡng", note: "Cảnh báo: Nước bị kiềm (> 8.00)" };
+        if (num < 6) return { level: "danger", badge: "Đỏ • Vượt ngưỡng", note: "Cảnh báo: Nước bị axit (< 6.0)" };
+        if (num > 8) return { level: "danger", badge: "Đỏ • Vượt ngưỡng", note: "Cảnh báo: Nước bị kiềm (> 8.0)" };
         if ((num >= 6 && num < 6.5) || (num > 7.5 && num <= 8)) {
-          return { level: "warning", badge: "Vàng • Đáng báo động", note: "Cận biên độ pH (6.00–6.50 hoặc 7.50–8.00)" };
+          return { level: "warning", badge: "Vàng • Đáng báo động", note: "Cận biên độ pH (6.0–6.5 hoặc 7.5–8.0)" };
         }
-        return { level: "normal", badge: "Xanh lá • An toàn", note: "Vùng an toàn (6.50–7.50)" };
+        return { level: "normal", badge: "Xanh lá • An toàn", note: "Vùng an toàn (6.5–7.5)" };
       }
 
       if (paramKey === "turbidity") {
-        if (num > 50) return { level: "danger", badge: "Đỏ • Vượt ngưỡng", note: "Cảnh báo chất lượng nước (> 50.00 NTU)" };
-        if (num >= 25 && num <= 50) return { level: "warning", badge: "Vàng • Đáng báo động", note: "Cảnh báo chất lượng nước (25.00–50.00 NTU)" };
-        return { level: "normal", badge: "Xanh lá • An toàn", note: "Vùng an toàn (< 25.00 NTU)" };
+        if (num > 50) return { level: "danger", badge: "Đỏ • Vượt ngưỡng", note: "Cảnh báo chất lượng nước (> 50.0 NTU)" };
+        if (num >= 25 && num <= 50) return { level: "warning", badge: "Vàng • Đáng báo động", note: "Cảnh báo chất lượng nước (25.0–50.0 NTU)" };
+        return { level: "normal", badge: "Xanh lá • An toàn", note: "Vùng an toàn (< 25.0 NTU)" };
       }
 
-      if (num > 500) return { level: "danger", badge: "Đỏ • Vượt ngưỡng", note: "Cảnh báo chất lượng nước và độ dẫn điện (> 500.00 ppm)" };
+      if (num > 500) return { level: "danger", badge: "Đỏ • Vượt ngưỡng", note: "Cảnh báo chất lượng nước và độ dẫn điện (> 500.0 ppm)" };
       if (num < 100 || (num > 400 && num <= 500)) {
-        return { level: "warning", badge: "Vàng • Đáng báo động", note: "Cảnh báo chất lượng nước và độ dẫn điện (< 100.00 hoặc 400.00–500.00 ppm)" };
+        return { level: "warning", badge: "Vàng • Đáng báo động", note: "Cảnh báo chất lượng nước và độ dẫn điện (< 100.0 hoặc 400.0–500.0 ppm)" };
       }
-      return { level: "normal", badge: "Xanh lá • An toàn", note: "Vùng an toàn (100.00–400.00 ppm)" };
+      return { level: "normal", badge: "Xanh lá • An toàn", note: "Vùng an toàn (100.0–400.0 ppm)" };
+    }
+
+    function isItemOutOfRange(item) {
+      if (!item) return false;
+      const levels = [
+        getStatusMeta("temperature", item.temperature).level,
+        getStatusMeta("ph", item.ph).level,
+        getStatusMeta("turbidity", item.turbidity).level,
+        getStatusMeta("tds", item.tds).level
+      ];
+      return levels.includes("danger") || levels.includes("warning");
     }
 
     function renderTopFourParams(latestItem) {
@@ -307,7 +324,7 @@
         if (meta.level === "danger") hasDanger = true;
         if (meta.level === "warning") hasWarning = true;
 
-        const fmtVal = formatTwoDecimals(sp.raw);
+        const fmtVal = formatParamValue(sp.key, sp.raw);
         const displayVal = fmtVal === null ? `--${sp.unit}` : `${fmtVal}${sp.unit}`;
 
         return `
@@ -321,7 +338,7 @@
 
       banner.classList.remove("banner-safe", "banner-warning", "banner-danger");
       if (!latestItem) {
-        banner.textContent = "Chưa có dữ liệu cảm biến trong 7 ngày gần nhất.";
+        banner.textContent = "Chưa có dữ liệu cảm biến.";
       } else if (hasDanger) {
         banner.classList.add("banner-danger");
         banner.textContent = `🚨 ${latestItem.message || "Có thông số vượt ngưỡng nguy hiểm!"} (Cập nhật: ${latestItem.timestamp})`;
@@ -335,10 +352,10 @@
     }
 
     function renderCards(latestItem) {
-      const t = formatTwoDecimals(latestItem?.temperature);
-      const p = formatTwoDecimals(latestItem?.ph);
-      const u = formatTwoDecimals(latestItem?.turbidity);
-      const s = formatTwoDecimals(latestItem?.tds);
+      const t = formatParamValue("temperature", latestItem?.temperature);
+      const p = formatParamValue("ph", latestItem?.ph);
+      const u = formatParamValue("turbidity", latestItem?.turbidity);
+      const s = formatParamValue("tds", latestItem?.tds);
 
       document.getElementById("val-temp").textContent = t !== null ? `${t} °C` : "-- °C";
       document.getElementById("val-ph").textContent = p !== null ? `${p}` : "--";
@@ -361,15 +378,15 @@
     function renderHistoryTable(rows) {
       const tbody = document.getElementById("history-tbody");
       if (!rows || rows.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="6" class="empty-state">Không có bản ghi nào trong khoảng 7 ngày gần nhất cho lựa chọn này.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="6" class="empty-state">Không có bản ghi nào cho lựa chọn này.</td></tr>`;
         return;
       }
 
       tbody.innerHTML = rows.map((r) => {
-        const t = formatTwoDecimals(r.temperature) ?? "--";
-        const p = formatTwoDecimals(r.ph) ?? "--";
-        const u = formatTwoDecimals(r.turbidity) ?? "--";
-        const s = formatTwoDecimals(r.tds) ?? "--";
+        const t = formatParamValue("temperature", r.temperature) ?? "--";
+        const p = formatParamValue("ph", r.ph) ?? "--";
+        const u = formatParamValue("turbidity", r.turbidity) ?? "--";
+        const s = formatParamValue("tds", r.tds) ?? "--";
         return `
           <tr>
             <td>${r.timestamp}</td>
@@ -386,21 +403,40 @@
     function setDateBounds() {
       const input = document.getElementById("filter-date");
       const today = new Date();
-      const sevenDaysAgo = new Date();
-      sevenDaysAgo.setDate(today.getDate() - 7);
       const fmt = (d) => d.toISOString().split("T")[0];
       input.max = fmt(today);
-      input.min = fmt(sevenDaysAgo);
     }
 
-    async function loadSensorData(dateStr = "") {
+    function scheduleAlertPoll(enabled) {
+      if (pollTimerId !== null) {
+        clearInterval(pollTimerId);
+        pollTimerId = null;
+      }
+      if (enabled) {
+        pollTimerId = setInterval(() => {
+          if (!document.hidden) {
+            loadSensorData(activeDateFilter, { silent: true });
+          }
+        }, ALERT_POLL_INTERVAL_MS);
+      }
+    }
+
+    async function loadSensorData(dateStr = "", options = {}) {
+      const { silent = false } = options;
+      activeDateFilter = dateStr;
       const banner = document.getElementById("status-banner");
-      banner.classList.remove("banner-safe", "banner-warning", "banner-danger");
-      banner.textContent = "⏳ Đang tải dữ liệu cảm biến (7 ngày gần nhất)...";
+
+      if (!silent) {
+        banner.classList.remove("banner-safe", "banner-warning", "banner-danger");
+        banner.textContent = "⏳ Đang tải dữ liệu cảm biến...";
+      }
 
       try {
         const url = dateStr ? `${API_URL}?date=${encodeURIComponent(dateStr)}` : API_URL;
-        const res = await fetch(url, { headers: { "X-Requested-With": "XMLHttpRequest" } });
+        const res = await fetch(url, {
+          cache: "no-store",
+          headers: { "X-Requested-With": "XMLHttpRequest" }
+        });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
         const rows = Array.isArray(data) ? data : [];
@@ -409,12 +445,15 @@
         renderTopFourParams(latest);
         renderCards(latest);
         renderHistoryTable(rows);
+        scheduleAlertPoll(isItemOutOfRange(latest));
       } catch (err) {
-        renderTopFourParams(null);
-        renderCards(null);
-        renderHistoryTable([]);
-        banner.classList.add("banner-danger");
-        banner.textContent = `❌ Không thể tải dữ liệu từ API (${err.message}).`;
+        if (!silent) {
+          renderTopFourParams(null);
+          renderCards(null);
+          renderHistoryTable([]);
+          banner.classList.add("banner-danger");
+          banner.textContent = `❌ Không thể tải dữ liệu từ API (${err.message}).`;
+        }
       }
     }
 
@@ -425,6 +464,12 @@
     document.getElementById("btn-all-7d").addEventListener("click", () => {
       document.getElementById("filter-date").value = "";
       loadSensorData("");
+    });
+
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) {
+        loadSensorData(activeDateFilter, { silent: true });
+      }
     });
 
     setDateBounds();

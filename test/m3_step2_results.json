@@ -1,0 +1,33 @@
+{
+  "time": "2026-12-27T15:41:43",
+  "step": "step2",
+  "device_key_sent": true,
+  "before_source": "non_json:200:text/html; charset=utf-8",
+  "after_source": "non_json:200:text/html; charset=utf-8",
+  "count_before": 0,
+  "count_after": 0,
+  "delta": 0,
+  "logs": [
+    {
+      "case": "UT-M3-02_BAD_JSON",
+      "method": "POST",
+      "status": 400,
+      "ms": 104.3,
+      "body": "{\"status\": \"error\", \"message\": \"Expecting property name enclosed in double quotes: line 1 column 2 (char 1)\"}"
+    },
+    {
+      "case": "UT-M3-02_BAD_TYPE",
+      "method": "POST",
+      "status": 400,
+      "ms": 144.2,
+      "body": "{\"status\": \"error\", \"message\": \"Missing or invalid numeric sensor values\"}"
+    },
+    {
+      "case": "UT-M3-02_MISSING",
+      "method": "POST",
+      "status": 400,
+      "ms": 109.4,
+      "body": "{\"status\": \"error\", \"message\": \"Missing or invalid numeric sensor values\"}"
+    }
+  ]
+}

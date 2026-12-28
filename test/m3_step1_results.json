@@ -1,0 +1,26 @@
+{
+  "time": "2026-12-27T15:41:42",
+  "step": "step1",
+  "device_key_sent": true,
+  "before_source": "non_json:200:text/html; charset=utf-8",
+  "after_source": "non_json:200:text/html; charset=utf-8",
+  "count_before": 0,
+  "count_after": 0,
+  "delta": 0,
+  "logs": [
+    {
+      "case": "UT-M3-01_POST_OK",
+      "method": "POST",
+      "status": 200,
+      "ms": 236.3,
+      "body": "{\"status\": \"success\", \"message\": \"Data saved successfully!\"}"
+    },
+    {
+      "case": "UT-M3-01_GET_405",
+      "method": "GET",
+      "status": 405,
+      "ms": 97.6,
+      "body": "{\"status\": \"error\", \"message\": \"Only POST method allowed\"}"
+    }
+  ]
+}

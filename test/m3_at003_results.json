@@ -1,0 +1,26 @@
+{
+  "time": "2026-12-27T15:41:44",
+  "step": "at003",
+  "device_key_sent": true,
+  "before_source": "non_json:200:text/html; charset=utf-8",
+  "after_source": "non_json:200:text/html; charset=utf-8",
+  "count_before": 0,
+  "count_after": 0,
+  "delta": 0,
+  "logs": [
+    {
+      "case": "AT-003_ALERT_1",
+      "method": "POST",
+      "status": 200,
+      "ms": 111.5,
+      "body": "{\"status\": \"success\", \"message\": \"Data saved successfully!\"}"
+    },
+    {
+      "case": "AT-003_ALERT_2",
+      "method": "POST",
+      "status": 200,
+      "ms": 124.9,
+      "body": "{\"status\": \"success\", \"message\": \"Data saved successfully!\"}"
+    }
+  ]
+}
