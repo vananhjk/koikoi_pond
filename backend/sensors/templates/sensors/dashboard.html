@@ -85,7 +85,6 @@
       font-size: 0.95rem;
     }
     #status-banner.banner-safe { background: #ecfdf5; border-color: #86efac; color: #14532d; }
-    #status-banner.banner-warning { background: #fefce8; border-color: #fde047; color: #713f12; }
     #status-banner.banner-danger { background: #fef2f2; border-color: #fca5a5; color: #7f1d1d; }
 
     .param-status-grid {
@@ -103,20 +102,15 @@
       background: #f9fafb;
     }
     .param-pill.normal { background: #ecfdf5; border-color: #bbf7d0; border-left-color: var(--safe); color: #14532d; }
-    .param-pill.warning { background: #fefce8; border-color: #fef08a; border-left-color: var(--warning); color: #713f12; }
     .param-pill.danger { background: #fef2f2; border-color: #fecaca; border-left-color: var(--danger); color: #7f1d1d; }
 
     .param-pill-title { font-weight: 700; font-size: 0.96rem; }
     .param-pill-badge { font-size: 0.84rem; font-weight: 700; margin-top: 4px; }
     .param-pill-note { font-size: 0.8rem; margin-top: 3px; opacity: 0.92; }
 
-    .filter-row { display: flex; align-items: center; justify-content: flex-end; gap: 10px; flex-wrap: wrap; }
+    .date-row { display: flex; align-items: center; justify-content: flex-start; gap: 10px; flex-wrap: wrap; }
     .filter-label { font-size: 0.82rem; font-weight: 800; color: #374151; letter-spacing: 0.4px; }
-    .date-input { padding: 8px 12px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 0.9rem; color: var(--text); background: #fff; }
-    .btn-dark { background: #111827; color: #ffffff; border: none; padding: 9px 16px; border-radius: 8px; font-weight: 700; font-size: 0.88rem; cursor: pointer; }
-    .btn-dark:hover { background: #1f2937; }
-    .btn-secondary { background: #e5e7eb; color: #111827; border: none; padding: 9px 14px; border-radius: 8px; font-weight: 700; font-size: 0.88rem; cursor: pointer; }
-    .btn-secondary:hover { background: #d1d5db; }
+    .date-display-value { font-size: 0.95rem; font-weight: 800; color: var(--text); }
 
     .metrics-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin-bottom: 16px; }
     @media (max-width: 720px) { .metrics-grid { grid-template-columns: 1fr; } }
@@ -148,7 +142,6 @@
     .empty-state { text-align: center; padding: 24px 12px; color: var(--muted); font-size: 0.92rem; }
 
     .badge-safe { color: #166534; background: #dcfce7; padding: 3px 8px; border-radius: 999px; font-weight: 700; font-size: 0.8rem; }
-    .badge-warn { color: #854d0e; background: #fef9c3; padding: 3px 8px; border-radius: 999px; font-weight: 700; font-size: 0.8rem; }
     .badge-danger { color: #991b1b; background: #fee2e2; padding: 3px 8px; border-radius: 999px; font-weight: 700; font-size: 0.8rem; }
 
     .metric-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
@@ -162,7 +155,6 @@
       border-radius: 999px;
       white-space: nowrap;
     }
-    .date-display-value { font-size: 0.95rem; font-weight: 800; color: var(--text); }
   </style>
 </head>
 <body>
@@ -190,16 +182,9 @@
     </section>
 
     <section class="panel">
-      <div class="filter-row" style="justify-content: space-between;">
-        <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
-          <span class="filter-label">NGÀY:</span>
-          <span id="display-date" class="date-display-value">--/--/----</span>
-          <input type="date" id="filter-date" class="date-input" />
-        </div>
-        <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
-          <button type="button" id="btn-search" class="btn-dark">Lọc ngày</button>
-          <button type="button" id="btn-all-7d" class="btn-secondary">7 ngày gần nhất</button>
-        </div>
+      <div class="date-row">
+        <span class="filter-label">NGÀY:</span>
+        <span id="display-date" class="date-display-value">--/--/----</span>
       </div>
     </section>
 
@@ -241,7 +226,7 @@
       <div class="log-header">
         <div>
           <h2 class="log-title">📋 Nhật ký dữ liệu (6:00, 12:00, 21:00 &amp; Cảnh báo vượt ngưỡng)</h2>
-          <div class="log-sub">LCD cập nhật mỗi 2s • Web poll mỗi 2s • Gửi server 3 mốc cố định khi ổn định, ngay khi vượt ngưỡng (web 30s, Telegram 2 phút) &amp; khi ổn định lại</div>
+          <div class="log-sub">LCD cập nhật mỗi 2s • Web poll mỗi 2s • Ngưỡng theo firmware: T 20–28°C, pH 6.8–8.0, TDS 100–400 ppm, Turb &le; 50 NTU</div>
         </div>
       </div>
 
@@ -270,7 +255,6 @@
   <script>
     const API_URL = "/api/sensors/data/";
     const DASHBOARD_POLL_INTERVAL_MS = 2000;
-    let activeDateFilter = "";
     let pollTimerId = null;
     let isFetching = false;
 
@@ -296,6 +280,7 @@
       };
     }
 
+    // Đồng bộ chính xác với isAnyOutOfRange() trong main.cpp
     function getStatusMeta(paramKey, val) {
       const num = Number(val);
       if (val === null || val === undefined || val === "" || Number.isNaN(num)) {
@@ -303,34 +288,30 @@
       }
 
       if (paramKey === "temperature") {
-        if (num < 15) return { level: "danger", badge: "Đỏ • Vượt ngưỡng", note: "Cảnh báo: Nước quá lạnh (< 15.00°C)" };
-        if (num > 30) return { level: "danger", badge: "Đỏ • Vượt ngưỡng", note: "Cảnh báo: Nước quá nóng (> 30.00°C)" };
-        if ((num >= 15 && num < 20) || (num > 28 && num <= 30)) {
-          return { level: "warning", badge: "Vàng • Đáng báo động", note: "Cận biên nhiệt độ (15.00–20.00°C hoặc 28.00–30.00°C)" };
+        if (num < 20.0 || num > 28.0) {
+          return { level: "danger", badge: "Vượt ngưỡng", note: "Ngoài vùng an toàn (20.0–28.0°C)" };
         }
-        return { level: "normal", badge: "Xanh lá • An toàn", note: "Vùng an toàn (20.00–28.00°C)" };
+        return { level: "normal", badge: "An toàn", note: "Vùng an toàn (20.0–28.0°C)" };
       }
 
       if (paramKey === "ph") {
-        if (num < 6) return { level: "danger", badge: "Đỏ • Vượt ngưỡng", note: "Cảnh báo: Nước bị axit (< 6.0)" };
-        if (num > 8) return { level: "danger", badge: "Đỏ • Vượt ngưỡng", note: "Cảnh báo: Nước bị kiềm (> 8.0)" };
-        if ((num >= 6 && num < 6.5) || (num > 7.5 && num <= 8)) {
-          return { level: "warning", badge: "Vàng • Đáng báo động", note: "Cận biên độ pH (6.0–6.5 hoặc 7.5–8.0)" };
+        if (num < 6.8 || num > 8.0) {
+          return { level: "danger", badge: "Vượt ngưỡng", note: "Ngoài vùng an toàn (6.8–8.0)" };
         }
-        return { level: "normal", badge: "Xanh lá • An toàn", note: "Vùng an toàn (6.5–7.5)" };
+        return { level: "normal", badge: "An toàn", note: "Vùng an toàn (6.8–8.0)" };
       }
 
       if (paramKey === "turbidity") {
-        if (num > 50) return { level: "danger", badge: "Đỏ • Vượt ngưỡng", note: "Cảnh báo chất lượng nước (> 50.0 NTU)" };
-        if (num >= 25 && num <= 50) return { level: "warning", badge: "Vàng • Đáng báo động", note: "Cảnh báo chất lượng nước (25.0–50.0 NTU)" };
-        return { level: "normal", badge: "Xanh lá • An toàn", note: "Vùng an toàn (< 25.0 NTU)" };
+        if (num > 50.0) {
+          return { level: "danger", badge: "Vượt ngưỡng", note: "Ngoài vùng an toàn (<= 50.0 NTU)" };
+        }
+        return { level: "normal", badge: "An toàn", note: "Vùng an toàn (<= 50.0 NTU)" };
       }
 
-      if (num > 500) return { level: "danger", badge: "Đỏ • Vượt ngưỡng", note: "Cảnh báo chất lượng nước và độ dẫn điện (> 500.0 ppm)" };
-      if (num < 100 || (num > 400 && num <= 500)) {
-        return { level: "warning", badge: "Vàng • Đáng báo động", note: "Cảnh báo chất lượng nước và độ dẫn điện (< 100.0 hoặc 400.0–500.0 ppm)" };
+      if (num < 100.0 || num > 400.0) {
+        return { level: "danger", badge: "Vượt ngưỡng", note: "Ngoài vùng an toàn (100.0–400.0 ppm)" };
       }
-      return { level: "normal", badge: "Xanh lá • An toàn", note: "Vùng an toàn (100.0–400.0 ppm)" };
+      return { level: "normal", badge: "An toàn", note: "Vùng an toàn (100.0–400.0 ppm)" };
     }
 
     function renderTopFourParams(latestItem) {
@@ -345,13 +326,11 @@
         { key: "tds", label: "TDS", unit: " ppm", raw: latestItem?.tds }
       ];
 
-      let hasDanger = false;
-      let hasWarning = false;
+      let hasOutOfRange = false;
 
       container.innerHTML = specs.map((sp) => {
         const meta = getStatusMeta(sp.key, sp.raw);
-        if (meta.level === "danger") hasDanger = true;
-        if (meta.level === "warning") hasWarning = true;
+        if (meta.level === "danger") hasOutOfRange = true;
 
         const fmtVal = formatParamValue(sp.key, sp.raw);
         const displayVal = fmtVal === null ? `--${sp.unit}` : `${fmtVal}${sp.unit}`;
@@ -365,15 +344,12 @@
         `;
       }).join("");
 
-      banner.classList.remove("banner-safe", "banner-warning", "banner-danger");
+      banner.classList.remove("banner-safe", "banner-danger");
       if (!latestItem) {
         banner.textContent = "Chưa có dữ liệu cảm biến.";
-      } else if (hasDanger) {
+      } else if (hasOutOfRange) {
         banner.classList.add("banner-danger");
-        banner.textContent = `🚨 ${latestItem.message || "Có thông số vượt ngưỡng nguy hiểm!"} (Cập nhật: ${latestItem.timestamp})`;
-      } else if (hasWarning) {
-        banner.classList.add("banner-warning");
-        banner.textContent = `⚠️ Có thông số đang ở mức đáng báo động / cận biên (Cập nhật: ${latestItem.timestamp})`;
+        banner.textContent = `🚨 ${latestItem.message || "Có thông số vượt ngưỡng!"} (Cập nhật: ${latestItem.timestamp})`;
       } else {
         banner.classList.add("banner-safe");
         banner.textContent = `✅ Môi trường nước hồ Koi đang ở vùng an toàn (Cập nhật: ${latestItem.timestamp})`;
@@ -407,14 +383,13 @@
         getStatusMeta("tds", item.tds).level
       ];
       if (levels.includes("danger")) return `<span class="badge-danger">${item.message || "Vượt ngưỡng"}</span>`;
-      if (levels.includes("warning")) return `<span class="badge-warn">Đáng báo động</span>`;
       return `<span class="badge-safe">An toàn</span>`;
     }
 
     function renderHistoryTable(rows) {
       const tbody = document.getElementById("history-tbody");
       if (!rows || rows.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="6" class="empty-state">Không có bản ghi nào cho lựa chọn này.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="6" class="empty-state">Không có bản ghi nào.</td></tr>`;
         return;
       }
 
@@ -436,42 +411,30 @@
       }).join("");
     }
 
-    function setDateBounds() {
-      const input = document.getElementById("filter-date");
-      const today = new Date();
-      const fmt = (d) => d.toISOString().split("T")[0];
-      input.max = fmt(today);
-      const minDate = new Date(today.getTime() - 7 * 24 * 3600 * 1000);
-      input.min = fmt(minDate);
-    }
-
     function startDashboardPoll() {
       if (pollTimerId !== null) {
         clearInterval(pollTimerId);
       }
       pollTimerId = setInterval(() => {
         if (!document.hidden) {
-          loadSensorData(activeDateFilter, { silent: true });
+          loadSensorData({ silent: true });
         }
       }, DASHBOARD_POLL_INTERVAL_MS);
     }
 
-    async function loadSensorData(dateStr = "", options = {}) {
+    async function loadSensorData(options = {}) {
       const { silent = false } = options;
       if (isFetching) return;
       isFetching = true;
 
-      activeDateFilter = dateStr;
       const banner = document.getElementById("status-banner");
-
       if (!silent) {
-        banner.classList.remove("banner-safe", "banner-warning", "banner-danger");
+        banner.classList.remove("banner-safe", "banner-danger");
         banner.textContent = "⏳ Đang tải dữ liệu cảm biến...";
       }
 
       try {
-        const url = dateStr ? `${API_URL}?date=${encodeURIComponent(dateStr)}` : API_URL;
-        const res = await fetch(url, {
+        const res = await fetch(API_URL, {
           cache: "no-store",
           headers: { "X-Requested-With": "XMLHttpRequest" }
         });
@@ -496,23 +459,13 @@
       }
     }
 
-    document.getElementById("btn-search").addEventListener("click", () => {
-      loadSensorData(document.getElementById("filter-date").value);
-    });
-
-    document.getElementById("btn-all-7d").addEventListener("click", () => {
-      document.getElementById("filter-date").value = "";
-      loadSensorData("");
-    });
-
     document.addEventListener("visibilitychange", () => {
       if (!document.hidden) {
-        loadSensorData(activeDateFilter, { silent: true });
+        loadSensorData({ silent: true });
       }
     });
 
-    setDateBounds();
-    loadSensorData("");
+    loadSensorData();
     startDashboardPoll();
   </script>
 </body>
