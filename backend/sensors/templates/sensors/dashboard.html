@@ -150,6 +150,30 @@
     .badge-safe { color: #166534; background: #dcfce7; padding: 3px 8px; border-radius: 999px; font-weight: 700; font-size: 0.8rem; }
     .badge-warn { color: #854d0e; background: #fef9c3; padding: 3px 8px; border-radius: 999px; font-weight: 700; font-size: 0.8rem; }
     .badge-danger { color: #991b1b; background: #fee2e2; padding: 3px 8px; border-radius: 999px; font-weight: 700; font-size: 0.8rem; }
+
+    .metric-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .metric-time {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--muted);
+      background: #f3f4f6;
+      border: 1px solid var(--border);
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .date-display-value {
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: var(--text);
+    }
   </style>
 </head>
 <body>
@@ -177,32 +201,42 @@
     </section>
 
     <section class="panel">
-      <div class="filter-row">
+      <div class="filter-row" style="justify-content: flex-start;">
         <span class="filter-label">NGÀY:</span>
-        <input type="date" id="filter-date" class="date-input" />
-        <button type="button" id="btn-search" class="btn-dark">Tra cứu</button>
-        <button type="button" id="btn-all-7d" class="btn-secondary">Tất cả</button>
+        <span id="display-date" class="date-display-value">--/--/----</span>
       </div>
     </section>
 
     <section class="metrics-grid">
       <div class="metric-card temp">
-        <div class="metric-label">NHIỆT ĐỘ NƯỚC</div>
+        <div class="metric-header">
+          <div class="metric-label">NHIỆT ĐỘ NƯỚC</div>
+          <span class="metric-time" id="time-temp">--:--</span>
+        </div>
         <div class="metric-value" id="val-temp">-- °C</div>
       </div>
 
       <div class="metric-card ph">
-        <div class="metric-label">ĐỘ PH</div>
+        <div class="metric-header">
+          <div class="metric-label">ĐỘ PH</div>
+          <span class="metric-time" id="time-ph">--:--</span>
+        </div>
         <div class="metric-value" id="val-ph">--</div>
       </div>
 
       <div class="metric-card turbidity">
-        <div class="metric-label">ĐỘ ĐỤC (TURBIDITY)</div>
+        <div class="metric-header">
+          <div class="metric-label">ĐỘ ĐỤC (TURBIDITY)</div>
+          <span class="metric-time" id="time-turbidity">--:--</span>
+        </div>
         <div class="metric-value" id="val-turbidity">-- NTU</div>
       </div>
 
       <div class="metric-card tds">
-        <div class="metric-label">TỔNG CHẤT RẮN (TDS)</div>
+        <div class="metric-header">
+          <div class="metric-label">TỔNG CHẤT RẮN (TDS)</div>
+          <span class="metric-time" id="time-tds">--:--</span>
+        </div>
         <div class="metric-value" id="val-tds">-- ppm</div>
       </div>
     </section>

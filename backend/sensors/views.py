@@ -119,7 +119,7 @@ def send_telegram_alert(device_id, temp, ph, tds, turb, severity, statuses):
     message = (
         f"{header} - {device_id}\n"
         f"• Nhiệt độ: {temp:.2f} °C\n"
-        f"• pH: {ph:.2f}\n"
+        f"• pH: {ph:.1f}\n"
         f"• TDS: {tds:.1f} ppm\n"
         f"• Độ đục: {turb:.1f} NTU\n"
         f"Chi tiết:\n{abnormal_block}"
@@ -257,3 +257,4 @@ def custom_404_view(request, exception):
 
 def custom_500_view(request):
     return render(request, 'sensors/500.html', status=500)
+
