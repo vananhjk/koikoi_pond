@@ -1,0 +1,92 @@
+{
+  "ut_id": "UT_M3_02",
+  "timestamp_utc": "2026-12-28T09:24:22.404826+00:00",
+  "db_path": "D:\\WaterQualityIoT\\test\\db_ut_m3_02.sqlite3",
+  "count_before": 0,
+  "count_after": 0,
+  "no_dirty_rows": true,
+  "overall_passed": true,
+  "cases": [
+    {
+      "case": "step1a_malformed_json",
+      "expected_status": 400,
+      "actual_status": 400,
+      "passed": true,
+      "response": {
+        "detail": "Malformed JSON"
+      }
+    },
+    {
+      "case": "step1b_empty_string",
+      "expected_status": 400,
+      "actual_status": 400,
+      "passed": true,
+      "response": {
+        "detail": "Malformed JSON"
+      }
+    },
+    {
+      "case": "step1c_json_array",
+      "expected_status": 400,
+      "actual_status": 400,
+      "passed": true,
+      "response": {
+        "detail": "Payload must be a JSON object"
+      }
+    },
+    {
+      "case": "step2_missing_ph",
+      "expected_status": 400,
+      "actual_status": 400,
+      "passed": true,
+      "response": {
+        "detail": "Missing field: ph"
+      }
+    },
+    {
+      "case": "step3a_str_temp",
+      "expected_status": 400,
+      "actual_status": 400,
+      "passed": true,
+      "response": {
+        "detail": "Invalid type for temperature"
+      }
+    },
+    {
+      "case": "step3b_null_ph",
+      "expected_status": 400,
+      "actual_status": 400,
+      "passed": true,
+      "response": {
+        "detail": "Missing field: ph"
+      }
+    },
+    {
+      "case": "step3c_bool_tds",
+      "expected_status": 400,
+      "actual_status": 400,
+      "passed": true,
+      "response": {
+        "detail": "Invalid type for tds"
+      }
+    },
+    {
+      "case": "step4a_ph_high",
+      "expected_status": 400,
+      "actual_status": 400,
+      "passed": true,
+      "response": {
+        "detail": "pH out of range [0, 14]"
+      }
+    },
+    {
+      "case": "step4b_tds_neg",
+      "expected_status": 400,
+      "actual_status": 400,
+      "passed": true,
+      "response": {
+        "detail": "Negative TDS/turbidity"
+      }
+    }
+  ]
+}

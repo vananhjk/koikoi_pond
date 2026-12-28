@@ -1,0 +1,3 @@
+id,device_id,temperature,ph,tds,turbidity,recorded_at
+1,KOI_POND_01,25.0,7.3,210.0,12.0,2026-12-28T09:33:43.650992+00:00
+2,KOI_POND_01,25.1,7.2,212.0,12.5,2026-12-28T09:33:43.653318+00:00

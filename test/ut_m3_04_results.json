@@ -1,0 +1,14 @@
+{
+  "ut_id": "UT_M3_04",
+  "timestamp_utc": "2026-12-28T09:33:43.706832+00:00",
+  "db_path": "D:\\WaterQualityIoT\\test\\db_ut_m3_04.sqlite3",
+  "t_drop_s": 0.0,
+  "t_reconn_s": 4.5,
+  "mttr_s": 4.5,
+  "wdt_reset_detected": false,
+  "pre_status": 201,
+  "post_status": 201,
+  "count_before": 0,
+  "count_after": 2,
+  "overall_passed": true
+}

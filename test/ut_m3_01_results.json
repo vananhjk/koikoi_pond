@@ -1,0 +1,90 @@
+{
+  "ut_id": "UT_M3_01",
+  "timestamp_utc": "2026-12-28T09:07:27.748013+00:00",
+  "db_path": "D:\\WaterQualityIoT\\test\\db_ut_m3_01.sqlite3",
+  "count_before": 0,
+  "count_after": 1,
+  "db_delta_ok": true,
+  "overall_passed": true,
+  "cases": [
+    {
+      "case": "step1_valid_post",
+      "method": "POST",
+      "expected_status": [
+        200,
+        201
+      ],
+      "actual_status": 201,
+      "passed": true,
+      "response": {
+        "id": 1,
+        "status": "saved"
+      }
+    },
+    {
+      "case": "step2_get_rejected",
+      "method": "GET",
+      "expected_status": [
+        405
+      ],
+      "actual_status": 405,
+      "passed": true,
+      "response": {
+        "detail": "Method not allowed"
+      }
+    },
+    {
+      "case": "step3a_missing_key",
+      "method": "POST",
+      "expected_status": [
+        401,
+        403
+      ],
+      "actual_status": 401,
+      "passed": true,
+      "response": {
+        "detail": "Missing X-Device-Key"
+      }
+    },
+    {
+      "case": "step3b_empty_key",
+      "method": "POST",
+      "expected_status": [
+        401,
+        403
+      ],
+      "actual_status": 401,
+      "passed": true,
+      "response": {
+        "detail": "Missing X-Device-Key"
+      }
+    },
+    {
+      "case": "step3c_wrong_key",
+      "method": "POST",
+      "expected_status": [
+        401,
+        403
+      ],
+      "actual_status": 403,
+      "passed": true,
+      "response": {
+        "detail": "Invalid device credentials"
+      }
+    },
+    {
+      "case": "step4_mismatch_device",
+      "method": "POST",
+      "expected_status": [
+        401,
+        403,
+        404
+      ],
+      "actual_status": 403,
+      "passed": true,
+      "response": {
+        "detail": "Invalid device credentials"
+      }
+    }
+  ]
+}

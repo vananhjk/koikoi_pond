@@ -1,0 +1,9 @@
+{
+  "ut_id": "UT_M3_03",
+  "timestamp_utc": "2026-12-28T09:30:27.357444+00:00",
+  "status": "N/A",
+  "reason": "Hardware v1.0 has no SD card / NVS / LittleFS persistent outbox",
+  "db_path": "D:\\WaterQualityIoT\\test\\db_ut_m3_03.sqlite3",
+  "count_before": 0,
+  "count_after": 0
+}

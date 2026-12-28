@@ -1,0 +1,29 @@
+{
+  "queued": [
+    {
+      "seq": 1,
+      "device_id": "KOI_POND_01",
+      "temperature": 24.5,
+      "ph": 7.2,
+      "tds": 220,
+      "turbidity": 15.0
+    },
+    {
+      "seq": 2,
+      "device_id": "KOI_POND_01",
+      "temperature": 24.6,
+      "ph": 6.1,
+      "tds": 235,
+      "turbidity": 18.0
+    },
+    {
+      "seq": 3,
+      "device_id": "KOI_POND_01",
+      "temperature": 24.7,
+      "ph": 7.1,
+      "tds": 225,
+      "turbidity": 14.0
+    }
+  ],
+  "persisted_after_reboot": false
+}
